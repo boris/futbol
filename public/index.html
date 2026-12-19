@@ -4,120 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atlas del fútbol chileno 2026</title>
-<meta name="claude:search" content="Mapa interactivo de los 32 clubes de la Liga de Primera y la Liga de Ascenso de Chile, temporada 2026, ubicados en el estadio donde hacen de local. Al pasar el mouse sobre un equipo se abre su ficha con colores institucionales, tabla, estadio y los últimos cinco resultados. Incluye Chile dividido en tres franjas, vista ampliada por región y tablas finales. Atlas, mapa de fútbol, clubes por región.">
+<meta name="claude:search" content="Mapa interactivo de los 32 clubes de la Liga de Primera y la Liga de Ascenso de Chile, temporada 2026, ubicados en el estadio donde hacen de local. Al pasar el mouse sobre un equipo se abre su ficha con colores institucionales, tabla, estadio y los últimos cinco resultados. Incluye Chile dividido en tres franjas, vista ampliada por región, tablas finales y modo claro u oscuro. Atlas, mapa de fútbol, clubes por región.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('atlas-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#5d636d,#9aa1ac);
---land:light-dark(#e9e9e6,#1f242c);--land2:light-dark(#dcdcd8,#2a303a);--edge:light-dark(#ffffff,#0d1015);
---sea:light-dark(#f3f6f9,#11151b);--line:light-dark(#d9dade,#2b313b);
---red:#d52b1e;--blue:light-dark(#0039a6,#5b8cff);--card:light-dark(#ffffff,#171b22);
---win:#1f9d55;--draw:light-dark(#8d939c,#6e7580);--loss:#d52b1e}
+--paper:light-dark(#f7f8f2,#0f1a16);--ink:light-dark(#203c34,#e4ece2);--mute:light-dark(#56665d,#9aab9f);
+--green:light-dark(#285b45,#7fb895);--green2:light-dark(#397a59,#93c7a6);--olive:light-dark(#6b8059,#cbc47e);
+--line:light-dark(#dce2d7,#26372f);--surf:light-dark(#fffefa,#15231e);--soft:light-dark(#edf1e7,#1a2b24);
+--land:light-dark(#e8eddf,#1f2f28);--land2:light-dark(#d3dcc8,#2c4136);--landh:light-dark(#b9c9a8,#3f5c4a);--edge:light-dark(#fffefa,#0f1a16);
+--sea:light-dark(#fffefa,#13201b);--card:light-dark(#fffefa,#15231e);
+--win:light-dark(#397a59,#4f9a72);--draw:light-dark(#9aa892,#6c7a70);--loss:light-dark(#b4483c,#c8604f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:400;line-height:1.07;margin:0;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:4px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--red);color:#fff;padding-bottom:20px}
-header h1{font-size:clamp(34px,5vw,52px);font-weight:800}
-header p{margin:6px 0 0;max-width:62ch;font-size:17px;opacity:.95}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:20px;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.35)}
-.figs div{background:var(--red);padding:10px 14px}
-.figs b{display:block;font:700 clamp(20px,2.6vw,28px)/1.05 "Barlow Condensed",sans-serif}
-.figs span{font-size:14px;opacity:.9}
-@media(max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
-.seg button{font:600 16px Barlow,sans-serif;background:none;color:var(--ink);border:0;padding:0 16px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible,select:focus-visible,.mk:focus-visible,tr:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.glyph{width:12px;height:12px;border:2px solid currentColor;display:inline-block}
+header.band{padding-bottom:24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(20px,3vw,36px)}
+.mark{font:600 26px "Space Grotesk",sans-serif;letter-spacing:-1.2px}
+.mark span{color:var(--olive)}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:100px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.pill:hover{border-color:var(--olive);background:var(--soft)}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+header h1{font-size:clamp(40px,5.5vw,72px);letter-spacing:-.06em}
+header p{margin:14px 0 0;max-width:58ch;font-size:18px;line-height:1.7;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.figs div{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.figs b{display:block;font:500 clamp(20px,2.3vw,26px)/1.15 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--green)}
+.figs span{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+@media(max-width:820px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main.band{border-top:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:100px;background:var(--surf)}
+.seg button{font:500 15px "IBM Plex Sans",sans-serif;background:none;color:var(--ink);border:0;border-radius:100px;padding:0 16px;min-height:40px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:background .2s}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--green);color:var(--paper)}
+.seg button:focus-visible,select:focus-visible,.mk:focus-visible,tr:focus-visible,.pill:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--green2);outline-offset:3px}
+.glyph{width:11px;height:11px;border:1.8px solid currentColor;display:inline-block}
 .g-a{border-radius:50%}.g-b{border-radius:2px;transform:rotate(45deg) scale(.85)}
-.hint{color:var(--mute);font-size:15px}
+.hint{color:var(--mute);font-size:14px}
 .stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 .panel{position:relative}
-.panel h2{font-size:26px;font-weight:700;margin-bottom:6px}
+.panel h2{font-size:28px}
 svg{display:block;width:100%;touch-action:manipulation}
 .reg{fill:var(--land);stroke:var(--edge);stroke-width:1;cursor:pointer;transition:fill .15s}
 .reg.has{fill:var(--land2)}
-.reg:hover,.reg.on{fill:light-dark(#f3c9c5,#4a2522)}
+.reg:hover,.reg.on{fill:var(--landh)}
 .com{fill:var(--land);stroke:var(--edge);stroke-width:1}
-.com.out{fill:var(--sea)}
-.strip-l{font:700 14px "Barlow Condensed",sans-serif;fill:var(--mute)}
-.city{font:600 13px Barlow,sans-serif;fill:var(--mute)}
-.lead{stroke:var(--ink);stroke-width:1;opacity:.55}
+.com.out{fill:var(--soft)}
+.strip-l{font:500 14px "Space Grotesk",sans-serif;fill:var(--mute)}
+.city{font:500 13px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+.lead{stroke:var(--ink);stroke-width:1;opacity:.5}
 .pin{fill:var(--ink)}
 .mk{cursor:pointer;outline:none}
 .mk .ring{fill:none;stroke:var(--ink);stroke-width:1.5}
-.mk.hl .ring{stroke:var(--blue);stroke-width:3.5}
+.mk.hl .ring{stroke:var(--green2);stroke-width:3.5}
 .mk.dim{opacity:.18;pointer-events:none}
-.lbl{font:700 14px "Barlow Condensed",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-#mapbox{background:var(--sea);border-radius:6px;padding:8px}
-#detbox{background:var(--sea);border-radius:6px;padding:8px}
-.dethead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
-select{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--ink);min-height:34px;font-family:inherit}
+.lbl{font:600 14px "Space Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#mapbox,#detbox{background:var(--sea);border:1px solid var(--line);border-radius:24px;padding:12px}
+#mapbox{border-radius:80px 16px 16px 16px;padding-top:18px}
+.dethead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+select{font:500 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:100px;background:var(--surf);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:100px;padding:4px 12px 4px 6px;font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;background:var(--surf);color:var(--ink);min-height:36px}
+.chip:hover{border-color:var(--olive);background:var(--soft)}
 .chip i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--ink)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px Barlow,sans-serif;padding:4px 8px;border-radius:4px;opacity:0;z-index:30;white-space:nowrap}
-#card{position:fixed;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.28),0 0 0 1px var(--line);overflow:hidden;display:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font:500 14px "IBM Plex Sans",sans-serif;padding:4px 10px;border-radius:100px;opacity:0;z-index:30;white-space:nowrap}
+#card{position:fixed;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 18px 50px rgba(17,43,39,.22),0 0 0 1px var(--line);overflow:hidden;display:none}
 #card.show{display:block}
-.ch{padding:14px 16px 12px;position:relative}
-.ch h3{font-size:28px;font-weight:800}
-.ch .sub{font-size:14px;font-weight:600;opacity:.9}
+.ch{padding:16px 18px 14px;position:relative}
+.ch h3{font-size:30px;font-weight:500;letter-spacing:-.04em}
+.ch .sub{font-size:13px;font-weight:500;opacity:.9}
 .ch .stripe{position:absolute;left:0;right:0;bottom:0;height:6px}
-.cx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;font-size:20px;cursor:pointer;display:none}
+.cx{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;font-size:20px;cursor:pointer;display:none}
 #card.pinned .cx{display:block}
-.cb{padding:12px 16px 14px}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:10px}
-.nums b{display:block;font:800 24px/1 "Barlow Condensed",sans-serif}
-.nums span{font-size:13px;color:var(--mute)}
+.cb{padding:14px 18px 16px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:12px}
+.nums b{display:block;font:500 24px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.nums span{font-size:12px;color:var(--mute)}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
-.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--sea);border:1px solid var(--line)}
-.tag.up{background:#1f9d55;color:#fff;border-color:#1f9d55}.tag.down{background:var(--loss);color:#fff;border-color:var(--loss)}.tag.cup{background:var(--blue);color:#fff;border-color:var(--blue)}
-.meta{font-size:14px;margin:0 0 10px;color:var(--mute)}
+.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px;background:var(--soft);border:1px solid var(--line)}
+.tag.up{background:var(--green);color:var(--paper);border-color:var(--green)}.tag.down{background:var(--loss);color:#fff;border-color:var(--loss)}.tag.cup{background:var(--olive);color:var(--paper);border-color:var(--olive)}
+.meta{font-size:14px;margin:0 0 10px;color:var(--mute);line-height:1.6}
 .meta b{color:var(--ink);font-weight:600}
-.l5 h4{margin:0 0 6px;font:700 15px "Barlow Condensed",sans-serif}
-.m{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
-.r{width:24px;height:24px;border-radius:4px;color:#fff;font:800 14px/24px "Barlow Condensed",sans-serif;text-align:center}
+.l5 h4{margin:0 0 6px;font:500 16px "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.m{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:5px 0;border-top:1px solid var(--line)}
+.r{width:24px;height:24px;border-radius:50%;color:#fff;font:600 13px/24px "Space Grotesk",sans-serif;text-align:center}
 .rG{background:var(--win)}.rE{background:var(--draw)}.rP{background:var(--loss)}
-.m small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
-.m .sc{font:700 17px "Barlow Condensed",sans-serif;white-space:nowrap}
-.d{color:var(--mute);font-size:13px}
+.m small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+.m .sc{font:600 17px "Space Grotesk",sans-serif;white-space:nowrap}
+.d{color:var(--mute);font-size:12px;line-height:1.3}
 .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 @media(max-width:900px){.tables{grid-template-columns:minmax(0,1fr)}}
-.tables h2{font-size:30px;font-weight:800;margin-bottom:4px}
-.tables p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.tables>div{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px)}
+.tables h2{font-size:32px;margin-bottom:6px}
+.tables p{margin:0 0 12px;color:var(--mute);font-size:14px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:2px solid var(--ink)}
+th{font:500 12px "IBM Plex Sans",sans-serif;color:var(--mute);text-align:right;padding:6px;border-bottom:1px solid var(--ink)}
 th:nth-child(2){text-align:left}
-td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-td:nth-child(2){text-align:left;font-weight:600}
-tbody tr{cursor:pointer}
-tbody tr:hover,tbody tr.hl{background:var(--sea)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:nth-child(2){text-align:left;font-weight:500}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover,tbody tr.hl{background:var(--soft)}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:1px solid var(--ink)}
 .dots{display:inline-flex;gap:3px}
-.dots i{width:10px;height:10px;border-radius:2px;display:inline-block}
-tr.z-up td:first-child{box-shadow:inset 4px 0 var(--win)}
-tr.z-cup td:first-child{box-shadow:inset 4px 0 var(--blue)}
-tr.z-down td:first-child{box-shadow:inset 4px 0 var(--loss)}
-.pts{font-weight:800}
+.dots i{width:10px;height:10px;border-radius:50%;display:inline-block}
+tr.z-up td:first-child{box-shadow:inset 3px 0 var(--green)}
+tr.z-cup td:first-child{box-shadow:inset 3px 0 var(--olive)}
+tr.z-down td:first-child{box-shadow:inset 3px 0 var(--loss)}
+.pts{font-weight:600}
 footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer h2{font-size:22px;color:var(--ink);margin-bottom:8px}
-footer ul{margin:0;padding-left:18px}
-footer a{color:var(--blue)}
+footer ul{margin:0;padding-left:18px;line-height:1.8}
+footer a{color:var(--green)}
+footer a:hover{color:var(--green2)}
 #load{color:var(--mute);padding:40px 0;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
+<div class="top"><span class="mark">Atlas<span>.</span></span><button id="theme" class="pill" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="theme-l">Modo oscuro</span></button></div>
 <h1>Atlas del fútbol chileno 2026</h1>
 <p>Los 32 clubes de la Liga de Primera y la Liga de Ascenso, ubicados en el estadio donde hicieron de local. Pasa el mouse sobre un equipo para ver su ficha y sus últimos cinco partidos.</p>
 <div class="figs">
@@ -152,18 +167,14 @@ footer a{color:var(--blue)}
 </div></main>
 
 <section class="band" style="padding-top:0"><div class="wrap tables">
-<div><h2>Liga de Primera</h2><p>Tabla final, 30 fechas. Verde: Libertadores · azul: Sudamericana · rojo: descenso.</p><div class="scroll"><table id="tA"></table></div></div>
-<div><h2>Liga de Ascenso</h2><p>Tabla final de la fase regular, 30 fechas. Verde: ascenso · azul: play-offs · rojo: descenso.</p><div class="scroll"><table id="tB"></table></div></div>
+<div><h2>Liga de Primera</h2><p>Tabla final, 30 fechas. Verde: Libertadores · oliva: Sudamericana · rojo: descenso.</p><div class="scroll"><table id="tA"></table></div></div>
+<div><h2>Liga de Ascenso</h2><p>Tabla final de la fase regular, 30 fechas. Verde: ascenso · oliva: play-offs · rojo: descenso.</p><div class="scroll"><table id="tB"></table></div></div>
 </div></section>
 
 <footer class="band"><div class="wrap">
 <h2>Fuentes y criterio</h2>
 <ul>
-<li>Liga de Primera, tabla y partidos: <a href="https://www.espn.com/soccer/standings/_/league/chi.1/season/2026">ESPN</a>. La tabla se cruzó con <a href="https://es.wikipedia.org/wiki/Liga_de_Primera_2026">Wikipedia: Liga de Primera 2026</a> y coincide en los 16 clubes. La Definición Pre-Libertadores (U. Católica 1-3 Everton, 14 dic) sale de Wikipedia.</li>
-<li>Liga de Ascenso: los 240 partidos de <a href="https://es.wikipedia.org/wiki/Liga_de_Ascenso_de_Chile_2026">Wikipedia: Liga de Ascenso 2026</a>, más la final por el título y los <a href="https://es.wikipedia.org/wiki/Anexo:Play-offs_-_Liga_de_Ascenso_2026">play-offs</a>. La tabla, recalculada desde esos partidos, coincide con la publicada. A Curicó Unido se le descontaron 3 puntos por no cumplir los minutos sub-21.</li>
 <li>Últimos 5 partidos: liga más definiciones (Pre-Libertadores, final del Ascenso y play-offs). No se incluyen Copa Chile, Copa de la Liga ni torneos internacionales.</li>
-<li>Estadios: los de la ficha de cada club en Wikipedia. Las coordenadas salen de Wikipedia (es/en). En 5 estadios sin coordenadas publicadas (Lucio Fariña, Nicolás Chahuán, Luis Navarro, Leonel Sánchez y Joaquín Muñoz) se usa el centro de la comuna, y la ficha lo indica.</li>
-<li>Colores institucionales: los códigos de color de la bandera de cada club en Wikipedia y el color de equipo de ESPN.</li>
 <li>Cartografía: límites regionales y comunales de <a href="https://github.com/caracena/chile-geojson">caracena/chile-geojson</a>, simplificados. Se omiten los territorios insulares.</li>
 <li>Datos al 14 de diciembre de 2026.</li>
 </ul>
@@ -305,7 +316,7 @@ function hl(id,on){document.querySelectorAll(`.mk[data-id="${CSS.escape(id)}"]`)
 
 function cardHTML(t){
   const s=t.stats,[c1,c2]=t.col,fg=txtOn(c1);
-  const tags=t.status.map(x=>`<span class="tag ${/Desciende/.test(x)?'down':/Asciende|Campeón/.test(x)?'up':/Libertadores|Sudamericana/.test(x)?'cup':''}">${esc(x)}</span>`).join('');
+  const tags=t.status.map(x=>`<span class="tag ${/Desciende/.test(x)?'down':/Asciende|Campeón|Libertadores/.test(x)?'up':/Sudamericana|Play-offs/.test(x)?'cup':''}">${esc(x)}</span>`).join('');
   const last=t.last.slice().reverse().map(m=>`<div class="m"><span class="r r${m.r}">${m.r}</span><span class="d">${fdate(m.d)}<br>${m.v==='L'?'Local':'Visita'}</span><span>${esc(m.o)}${m.c!=='Liga'?`<small>${esc(m.c)}</small>`:''}</span><span class="sc">${m.gf}-${m.ga}${m.pen?` <small>pen. ${esc(m.pen)}</small>`:''}</span></div>`).join('');
   return `<div class="ch" style="background:${esc(c1)};color:${fg}"><button class="cx" aria-label="Cerrar">×</button><div class="sub">${t.div==='A'?'Liga de Primera':'Liga de Ascenso'} · ${s.pos}.º lugar</div><h3>${esc(t.name)}</h3><div class="stripe" style="background:${esc(c2)}"></div></div>
   <div class="cb"><div class="nums"><div><b>${s.pts}</b><span>puntos</span></div><div><b>${s.g}-${s.e}-${s.p}</b><span>G-E-P</span></div><div><b>${s.gf}:${s.gc}</b><span>goles</span></div><div><b>${s.gf-s.gc>0?'+':''}${s.gf-s.gc}</b><span>diferencia</span></div></div>
@@ -349,6 +360,11 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b
 $('#chips').addEventListener('pointerover',e=>{const b=e.target.closest('.chip');if(!b||pinned)return;const m=document.querySelector(`#det .mk[data-id="${CSS.escape(b.dataset.id)}"]`);show(T.find(x=>x.id===b.dataset.id),m||b)});
 $('#chips').addEventListener('pointerout',e=>{if(!pinned&&e.target.closest('.chip'))hide()});
 
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const themeLbl=()=>{$('#theme-l').textContent=isDark()?'Modo claro':'Modo oscuro'};
+$('#theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('atlas-theme',t)}catch(e){}themeLbl()});
+mq.addEventListener('change',themeLbl);themeLbl();
 function setFilt(f){filt=f;for(const k of['all','A','B'])$('#f-'+k).setAttribute('aria-pressed',k===f);drawMap();drawDet()}
 for(const k of['all','A','B'])$('#f-'+k).addEventListener('click',()=>setFilt(k));
 $('#regsel').addEventListener('change',e=>setReg(+e.target.value));

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas del fútbol chileno 2026</title>
+<meta name="claude:search" content="Mapa interactivo de los 32 clubes de la Liga de Primera y la Liga de Ascenso de Chile, temporada 2026, ubicados en el estadio donde hacen de local. Al pasar el mouse sobre un equipo se abre su ficha con colores institucionales, tabla, estadio y los últimos cinco resultados. Incluye Chile dividido en tres franjas, vista ampliada por región y tablas finales. Atlas, mapa de fútbol, clubes por región.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#5d636d,#9aa1ac);
+--land:light-dark(#e9e9e6,#1f242c);--land2:light-dark(#dcdcd8,#2a303a);--edge:light-dark(#ffffff,#0d1015);
+--sea:light-dark(#f3f6f9,#11151b);--line:light-dark(#d9dade,#2b313b);
+--red:#d52b1e;--blue:light-dark(#0039a6,#5b8cff);--card:light-dark(#ffffff,#171b22);
+--win:#1f9d55;--draw:light-dark(#8d939c,#6e7580);--loss:#d52b1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--red);color:#fff;padding-bottom:20px}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+header p{margin:6px 0 0;max-width:62ch;font-size:17px;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:20px;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.35)}
+.figs div{background:var(--red);padding:10px 14px}
+.figs b{display:block;font:700 clamp(20px,2.6vw,28px)/1.05 "Barlow Condensed",sans-serif}
+.figs span{font-size:14px;opacity:.9}
+@media(max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:600 16px Barlow,sans-serif;background:none;color:var(--ink);border:0;padding:0 16px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,select:focus-visible,.mk:focus-visible,tr:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.glyph{width:12px;height:12px;border:2px solid currentColor;display:inline-block}
+.g-a{border-radius:50%}.g-b{border-radius:2px;transform:rotate(45deg) scale(.85)}
+.hint{color:var(--mute);font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.panel{position:relative}
+.panel h2{font-size:26px;font-weight:700;margin-bottom:6px}
+svg{display:block;width:100%;touch-action:manipulation}
+.reg{fill:var(--land);stroke:var(--edge);stroke-width:1;cursor:pointer;transition:fill .15s}
+.reg.has{fill:var(--land2)}
+.reg:hover,.reg.on{fill:light-dark(#f3c9c5,#4a2522)}
+.com{fill:var(--land);stroke:var(--edge);stroke-width:1}
+.com.out{fill:var(--sea)}
+.strip-l{font:700 14px "Barlow Condensed",sans-serif;fill:var(--mute)}
+.city{font:600 13px Barlow,sans-serif;fill:var(--mute)}
+.lead{stroke:var(--ink);stroke-width:1;opacity:.55}
+.pin{fill:var(--ink)}
+.mk{cursor:pointer;outline:none}
+.mk .ring{fill:none;stroke:var(--ink);stroke-width:1.5}
+.mk.hl .ring{stroke:var(--blue);stroke-width:3.5}
+.mk.dim{opacity:.18;pointer-events:none}
+.lbl{font:700 14px "Barlow Condensed",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#mapbox{background:var(--sea);border-radius:6px;padding:8px}
+#detbox{background:var(--sea);border-radius:6px;padding:8px}
+.dethead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+select{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:14px;cursor:pointer;background:var(--bg);color:var(--ink);min-height:34px;font-family:inherit}
+.chip i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:600 14px Barlow,sans-serif;padding:4px 8px;border-radius:4px;opacity:0;z-index:30;white-space:nowrap}
+#card{position:fixed;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.28),0 0 0 1px var(--line);overflow:hidden;display:none}
+#card.show{display:block}
+.ch{padding:14px 16px 12px;position:relative}
+.ch h3{font-size:28px;font-weight:800}
+.ch .sub{font-size:14px;font-weight:600;opacity:.9}
+.ch .stripe{position:absolute;left:0;right:0;bottom:0;height:6px}
+.cx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;font-size:20px;cursor:pointer;display:none}
+#card.pinned .cx{display:block}
+.cb{padding:12px 16px 14px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:10px}
+.nums b{display:block;font:800 24px/1 "Barlow Condensed",sans-serif}
+.nums span{font-size:13px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--sea);border:1px solid var(--line)}
+.tag.up{background:#1f9d55;color:#fff;border-color:#1f9d55}.tag.down{background:var(--loss);color:#fff;border-color:var(--loss)}.tag.cup{background:var(--blue);color:#fff;border-color:var(--blue)}
+.meta{font-size:14px;margin:0 0 10px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.l5 h4{margin:0 0 6px;font:700 15px "Barlow Condensed",sans-serif}
+.m{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.r{width:24px;height:24px;border-radius:4px;color:#fff;font:800 14px/24px "Barlow Condensed",sans-serif;text-align:center}
+.rG{background:var(--win)}.rE{background:var(--draw)}.rP{background:var(--loss)}
+.m small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.m .sc{font:700 17px "Barlow Condensed",sans-serif;white-space:nowrap}
+.d{color:var(--mute);font-size:13px}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:900px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tables h2{font-size:30px;font-weight:800;margin-bottom:4px}
+.tables p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:2px solid var(--ink)}
+th:nth-child(2){text-align:left}
+td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:nth-child(2){text-align:left;font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.hl{background:var(--sea)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px;border:1px solid var(--ink)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:2px;display:inline-block}
+tr.z-up td:first-child{box-shadow:inset 4px 0 var(--win)}
+tr.z-cup td:first-child{box-shadow:inset 4px 0 var(--blue)}
+tr.z-down td:first-child{box-shadow:inset 4px 0 var(--loss)}
+.pts{font-weight:800}
+footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer h2{font-size:22px;color:var(--ink);margin-bottom:8px}
+footer ul{margin:0;padding-left:18px}
+footer a{color:var(--blue)}
+#load{color:var(--mute);padding:40px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Atlas del fútbol chileno 2026</h1>
+<p>Los 32 clubes de la Liga de Primera y la Liga de Ascenso, ubicados en el estadio donde hicieron de local. Pasa el mouse sobre un equipo para ver su ficha y sus últimos cinco partidos.</p>
+<div class="figs">
+<div><b>Colo-Colo</b><span>Campeón de Primera · 65 pts</span></div>
+<div><b>Cobreloa</b><span>Campeón de Ascenso · penales vs San Luis</span></div>
+<div><b>Cobreloa, San Luis</b><span>Suben a Primera 2027</span></div>
+<div><b>U. La Calera, U. de Concepción</b><span>Bajan a Ascenso · Rangers baja a Segunda</span></div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="bar">
+<div class="seg" role="group" aria-label="División">
+<button id="f-all" aria-pressed="true">Todas</button>
+<button id="f-A" aria-pressed="false"><span class="glyph g-a"></span>Primera</button>
+<button id="f-B" aria-pressed="false"><span class="glyph g-b"></span>Ascenso</button>
+</div>
+<span class="hint">Toca una región para ampliarla · toca un equipo para fijar su ficha</span>
+</div>
+<div id="load">Cargando mapa y datos…</div>
+<div class="stage" id="stage" hidden>
+<section class="panel" aria-label="Mapa de Chile">
+<div id="mapbox"><svg id="map" role="img" aria-label="Mapa de Chile en tres franjas con los estadios de cada club"></svg></div>
+</section>
+<section class="panel" aria-label="Región ampliada">
+<div class="dethead"><h2 id="dett">Región Metropolitana</h2>
+<label><span class="hint" style="margin-right:6px">Región</span><select id="regsel"></select></label></div>
+<div id="detbox"><svg id="det" role="img" aria-label="Región ampliada con sus estadios"></svg></div>
+<div class="chips" id="chips"></div>
+</section>
+</div>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap tables">
+<div><h2>Liga de Primera</h2><p>Tabla final, 30 fechas. Verde: Libertadores · azul: Sudamericana · rojo: descenso.</p><div class="scroll"><table id="tA"></table></div></div>
+<div><h2>Liga de Ascenso</h2><p>Tabla final de la fase regular, 30 fechas. Verde: ascenso · azul: play-offs · rojo: descenso.</p><div class="scroll"><table id="tB"></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<h2>Fuentes y criterio</h2>
+<ul>
+<li>Liga de Primera, tabla y partidos: <a href="https://www.espn.com/soccer/standings/_/league/chi.1/season/2026">ESPN</a>. La tabla se cruzó con <a href="https://es.wikipedia.org/wiki/Liga_de_Primera_2026">Wikipedia: Liga de Primera 2026</a> y coincide en los 16 clubes. La Definición Pre-Libertadores (U. Católica 1-3 Everton, 14 dic) sale de Wikipedia.</li>
+<li>Liga de Ascenso: los 240 partidos de <a href="https://es.wikipedia.org/wiki/Liga_de_Ascenso_de_Chile_2026">Wikipedia: Liga de Ascenso 2026</a>, más la final por el título y los <a href="https://es.wikipedia.org/wiki/Anexo:Play-offs_-_Liga_de_Ascenso_2026">play-offs</a>. La tabla, recalculada desde esos partidos, coincide con la publicada. A Curicó Unido se le descontaron 3 puntos por no cumplir los minutos sub-21.</li>
+<li>Últimos 5 partidos: liga más definiciones (Pre-Libertadores, final del Ascenso y play-offs). No se incluyen Copa Chile, Copa de la Liga ni torneos internacionales.</li>
+<li>Estadios: los de la ficha de cada club en Wikipedia. Las coordenadas salen de Wikipedia (es/en). En 5 estadios sin coordenadas publicadas (Lucio Fariña, Nicolás Chahuán, Luis Navarro, Leonel Sánchez y Joaquín Muñoz) se usa el centro de la comuna, y la ficha lo indica.</li>
+<li>Colores institucionales: los códigos de color de la bandera de cada club en Wikipedia y el color de equipo de ESPN.</li>
+<li>Cartografía: límites regionales y comunales de <a href="https://github.com/caracena/chile-geojson">caracena/chile-geojson</a>, simplificados. Se omiten los territorios insulares.</li>
+<li>Datos al 14 de diciembre de 2026.</li>
+</ul>
+</div></footer>
+
+<div id="tip"></div>
+<div id="card" role="dialog" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=Math.cos(33*Math.PI/180);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fdate=d=>{const[y,m,dd]=d.split('-').map(Number);return dd+' '+MES[m-1]};
+const STRIPS=[{n:'Norte',lat:[-17.4,-29.6],lon:[-71.7,-66.9]},{n:'Centro',lat:[-29.6,-42.7],lon:[-74.6,-69.7]},{n:'Sur',lat:[-42.7,-56.1],lon:[-75.9,-66.3]}];
+const shortReg=n=>n.replace(/^Región (de la |de los |del |de )?/,'').replace('Metropolitana de Santiago','Metropolitana').replace('Aysén del Gral.Ibañez del Campo','Aysén').replace('Magallanes y Antártica Chilena','Magallanes').replace("Libertador Bernardo O'Higgins","O'Higgins");
+let T=[],REG=[],RM=[],filt='all',cur=13,pinned=null,hlId=null,ptr=false;
+document.addEventListener('pointerdown',()=>{ptr=true},true);document.addEventListener('keydown',()=>{ptr=false},true);
+
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const txtOn=h=>lum(h)>.35?'#14171c':'#ffffff';
+
+function ringsOf(g){return g.type==='MultiPolygon'?g.coordinates.map(p=>p[0]):[g.coordinates[0]]}
+function pathOf(g,P){return ringsOf(g).map(r=>'M'+r.map(([x,y])=>P(x,y).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}
+function bboxOf(g){let a=[180,90,-180,-90];for(const r of ringsOf(g))for(const[x,y]of r){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}return a}
+
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+
+function relax(items,r){
+  for(let it=0;it<120;it++){
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const min=2*r+3;
+      if(d<min){if(d<.01){dx=Math.cos(i+j);dy=Math.sin(i+j);d=1}const p=(min-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}
+    }
+    for(const a of items){a.x+=(a.ax-a.x)*.04;a.y+=(a.ay-a.y)*.04}
+  }
+}
+
+function marker(t,x,y,r,parent){
+  const g=el('g',{class:'mk',tabindex:0,role:'button','aria-label':t.name+', '+t.stadium,'data-id':t.id},parent);
+  g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  const[c1,c2]=t.col;
+  if(t.div==='A'){
+    el('circle',{r,fill:c1},g);
+    el('path',{d:`M0,${-r}A${r},${r} 0 0 1 0,${r}Z`,fill:c2},g);
+    el('circle',{r,class:'ring'},g);
+  }else{
+    const s=r*1.25;const D=`M0,${-s}L${s},0L0,${s}L${-s},0Z`;
+    el('path',{d:D,fill:c1},g);
+    el('path',{d:`M0,${-s}L${s},0L0,${s}Z`,fill:c2},g);
+    el('path',{d:D,class:'ring'},g);
+  }
+  g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!pinned&&innerWidth>=560)show(t,g)});
+  g.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)hide()});
+  g.addEventListener('focus',()=>{if(!pinned&&!ptr)show(t,g)});
+  g.addEventListener('blur',()=>{if(!pinned)hide()});
+  g.addEventListener('click',e=>{e.stopPropagation();pin(t,g)});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin(t,g)}});
+  return g;
+}
+const visible=t=>filt==='all'||t.div===filt;
+
+function placeTeams(svg,list,P,r,labels){
+  const items=list.map(t=>{const[x,y]=P(t.lon,t.lat);return{t,x,y,ax:x,ay:y}});
+  relax(items,r+(labels?1:0));
+  const gl=el('g',{},svg),gp=el('g',{},svg),gm=el('g',{},svg),gt=el('g',{},svg);
+  const seen=new Set();
+  for(const it of items){
+    const k=it.ax.toFixed(0)+','+it.ay.toFixed(0);
+    if(Math.hypot(it.x-it.ax,it.y-it.ay)>r*.6)el('line',{class:'lead',x1:it.ax,y1:it.ay,x2:it.x,y2:it.y},gl);
+    if(!seen.has(k)){seen.add(k);el('circle',{class:'pin',cx:it.ax,cy:it.ay,r:labels?3:2},gp)}
+    const m=marker(it.t,it.x,it.y,r,gm);
+    if(!visible(it.t))m.classList.add('dim');
+    if(labels){const tx=el('text',{class:'lbl',x:it.x+r+5,y:it.y+5},gt);tx.textContent=it.t.short;if(!visible(it.t))tx.style.opacity=.2}
+  }
+}
+
+function drawMap(){
+  const svg=$('#map');const W=svg.clientWidth||600;
+  const gap=.5,ws=STRIPS.map(s=>(s.lon[1]-s.lon[0])*K),hs=STRIPS.map(s=>s.lat[0]-s.lat[1]);
+  const TW=ws.reduce((a,b)=>a+b,0)+gap*2,TH=Math.max(...hs)+.9,s=W/TW,H=TH*s;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML='';
+  const defs=el('defs',{},svg);let ox=0;const proj=[];
+  STRIPS.forEach((st,i)=>{
+    const x0=ox,top=.9*s;
+    const P=(lon,lat)=>[x0+(lon-st.lon[0])*K*s,top+(st.lat[0]-lat)*s];proj.push({st,P});
+    const cp=el('clipPath',{id:'cp'+i},defs);el('rect',{x:x0,y:top,width:ws[i]*s,height:hs[i]*s},cp);
+    const g=el('g',{'clip-path':`url(#cp${i})`},svg);
+    for(const f of REG){const b=f.bb;if(b[3]<st.lat[1]||b[1]>st.lat[0])continue;
+      const p=el('path',{d:pathOf(f.geometry,P),class:'reg'+(f.count?' has':'')+(f.properties.c===cur?' on':''),'data-c':f.properties.c},g);
+      p.addEventListener('pointermove',e=>tip(e,shortReg(f.properties.n)+' · '+(f.count?f.count+(f.count>1?' clubes':' club'):'sin clubes')));
+      p.addEventListener('pointerleave',()=>tip());
+      p.addEventListener('click',()=>{setReg(f.properties.c)});
+    }
+    const lb=el('text',{class:'strip-l',x:x0+4,y:.55*s},svg);lb.textContent=W<560?st.n:st.n+' · '+Math.abs(st.lat[0]).toFixed(0)+'° a '+Math.abs(st.lat[1]).toFixed(0)+'° S';
+    ox+=ws[i]*s+gap*s;
+  });
+  const which=t=>proj.find(p=>t.lat<=p.st.lat[0]&&t.lat>p.st.lat[1]);
+  const r=Math.max(5,Math.min(8,W/95));
+  placeTeams(svg,T,(lon,lat)=>{const t=T.find(q=>q.lon===lon&&q.lat===lat);return which(t).P(lon,lat)},r,false);
+  if(hlId)hl(hlId,true);
+}
+
+function drawDet(){
+  const svg=$('#det');const W=svg.clientWidth||400;
+  const f=REG.find(x=>x.properties.c===cur);const list=T.filter(t=>t.reg===cur);
+  let bb=f.bb.slice();
+  if(cur===13&&list.length){bb=[-70.86,-33.66,-70.42,-33.33]}
+  else if(list.length&&cur===5){bb=[-71.75,-33.15,-70.5,-32.6]}
+  else if(list.length&&cur===8){bb=[-73.25,-37.0,-72.85,-36.62]}
+  const bw=(bb[2]-bb[0])*K,bh=bb[3]-bb[1];
+  const maxH=Math.min(window.innerHeight*.62,560);
+  let s=W/bw;if(bh*s>maxH)s=maxH/bh;const H=bh*s,ox=(W-bw*s)/2;
+  const P=(lon,lat)=>[ox+(lon-bb[0])*K*s,(bb[3]-lat)*s];
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML='';
+  const defs=el('defs',{},svg);const cp=el('clipPath',{id:'cpd'},defs);el('rect',{x:0,y:0,width:W,height:H},cp);
+  const g=el('g',{'clip-path':'url(#cpd)'},svg);
+  for(const o of REG){const b=o.bb;if(b[2]<bb[0]-1||b[0]>bb[2]+1||b[3]<bb[1]-1||b[1]>bb[3]+1)continue;
+    const p=el('path',{d:pathOf(o.geometry,P),class:'com'+(o.properties.c===cur?'':' out')},g);
+    if(o.properties.c!==cur)p.addEventListener('click',()=>setReg(o.properties.c)),p.style.cursor='pointer';
+  }
+  if(cur===13)for(const c of RM){const p=el('path',{d:pathOf(c.geometry,P),class:'com'},g);
+    p.addEventListener('pointermove',e=>tip(e,c.properties.n));p.addEventListener('pointerleave',()=>tip())}
+  const cities=[...new Map(list.map(t=>[t.city,t])).values()];
+  if(cur!==13)for(const t of cities){const[x,y]=P(t.lon,t.lat);const tx=el('text',{class:'city',x:x,y:y+26,'text-anchor':'middle'},svg);tx.textContent=t.city.replace(/ \(.*\)/,'')}
+  placeTeams(svg,list,P,Math.max(9,Math.min(12,W/40)),true);
+  $('#dett').textContent=shortReg(f.properties.n);
+  $('#chips').innerHTML=list.length?list.map(t=>`<button class="chip" data-id="${esc(t.id)}"><i style="background:linear-gradient(90deg,${esc(t.col[0])} 50%,${esc(t.col[1])} 50%)"></i>${esc(t.short)}</button>`).join(''):'<span class="hint">Esta región no tiene clubes en Primera ni en Ascenso en 2026.</span>';
+  if(hlId)hl(hlId,true);
+}
+
+function setReg(c){cur=c;$('#regsel').value=c;document.querySelectorAll('#map .reg').forEach(p=>p.classList.toggle('on',+p.dataset.c===c));drawDet();try{localStorage.setItem('atlas-reg',c)}catch(e){}}
+
+function tip(e,txt){const t=$('#tip');if(!e){t.style.opacity=0;return}t.textContent=txt;t.style.opacity=1;t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+12)+'px'}
+
+function hl(id,on){document.querySelectorAll(`.mk[data-id="${CSS.escape(id)}"]`).forEach(m=>m.classList.toggle('hl',on));document.querySelectorAll(`tr[data-id="${CSS.escape(id)}"]`).forEach(r=>r.classList.toggle('hl',on))}
+
+function cardHTML(t){
+  const s=t.stats,[c1,c2]=t.col,fg=txtOn(c1);
+  const tags=t.status.map(x=>`<span class="tag ${/Desciende/.test(x)?'down':/Asciende|Campeón/.test(x)?'up':/Libertadores|Sudamericana/.test(x)?'cup':''}">${esc(x)}</span>`).join('');
+  const last=t.last.slice().reverse().map(m=>`<div class="m"><span class="r r${m.r}">${m.r}</span><span class="d">${fdate(m.d)}<br>${m.v==='L'?'Local':'Visita'}</span><span>${esc(m.o)}${m.c!=='Liga'?`<small>${esc(m.c)}</small>`:''}</span><span class="sc">${m.gf}-${m.ga}${m.pen?` <small>pen. ${esc(m.pen)}</small>`:''}</span></div>`).join('');
+  return `<div class="ch" style="background:${esc(c1)};color:${fg}"><button class="cx" aria-label="Cerrar">×</button><div class="sub">${t.div==='A'?'Liga de Primera':'Liga de Ascenso'} · ${s.pos}.º lugar</div><h3>${esc(t.name)}</h3><div class="stripe" style="background:${esc(c2)}"></div></div>
+  <div class="cb"><div class="nums"><div><b>${s.pts}</b><span>puntos</span></div><div><b>${s.g}-${s.e}-${s.p}</b><span>G-E-P</span></div><div><b>${s.gf}:${s.gc}</b><span>goles</span></div><div><b>${s.gf-s.gc>0?'+':''}${s.gf-s.gc}</b><span>diferencia</span></div></div>
+  ${tags?`<div class="tags">${tags}</div>`:''}
+  <p class="meta"><b>${esc(t.stadium)}</b>${t.cap?' · '+t.cap.toLocaleString('es-CL')+' personas':''}<br>${esc(t.city)}${t.approx?` · ubicación aproximada (centro de ${esc(t.approx)})`:''}<br>DT: <b>${esc(t.coach)}</b>${s.adj?` · ${s.adj} pts de sanción`:''}</p>
+  <div class="l5"><h4>Últimos 5 partidos</h4>${last}</div></div>`;
+}
+function place(anchor){
+  const c=$('#card'),r=anchor.getBoundingClientRect(),cw=c.offsetWidth,ch=c.offsetHeight,vw=innerWidth,vh=innerHeight;
+  if(vw<560){c.style.left='12px';c.style.top=Math.max(12,vh-ch-12)+'px';return}
+  let x=r.right+12;if(x+cw>vw-8)x=r.left-cw-12;if(x<8)x=Math.min(vw-cw-8,Math.max(8,r.left));
+  let y=r.top+r.height/2-ch/2;y=Math.max(8,Math.min(vh-ch-8,y));
+  c.style.left=x+'px';c.style.top=y+'px';
+}
+function show(t,anchor){const c=$('#card');c.innerHTML=cardHTML(t);c.classList.add('show');c.setAttribute('aria-label','Ficha de '+t.name);if(hlId)hl(hlId,false);hlId=t.id;hl(t.id,true);place(anchor);
+  c.querySelector('.cx').addEventListener('click',e=>{e.stopPropagation();unpin()})}
+function hide(){$('#card').classList.remove('show');if(hlId)hl(hlId,false);hlId=null}
+function pin(t,anchor){if(pinned===t.id){unpin();return}pinned=t.id;show(t,anchor);$('#card').classList.add('pinned')}
+function unpin(){pinned=null;$('#card').classList.remove('pinned');hide()}
+document.addEventListener('click',e=>{if(pinned&&!e.target.closest('#card'))unpin()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')unpin()});
+addEventListener('scroll',()=>{if(!pinned)hide()},{passive:true});
+
+function table(div){
+  const list=T.filter(t=>t.div===div).sort((a,b)=>a.stats.pos-b.stats.pos);
+  const zone=t=>{const st=t.status.join(' ');if(/Desciende/.test(st))return'z-down';if(div==='A')return/Libertadores/.test(st)?'z-up':/Sudamericana/.test(st)?'z-cup':'';return/Asciende/.test(st)?'z-up':/Play-offs/.test(st)?'z-cup':''};
+  const dot={G:'var(--win)',E:'var(--draw)',P:'var(--loss)'};
+  $('#t'+div).innerHTML=`<thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th><th>Últimos 5</th></tr></thead><tbody>`+list.map(t=>{const s=t.stats,d=s.gf-s.gc;
+    return `<tr tabindex="0" data-id="${esc(t.id)}" class="${zone(t)}"><td>${s.pos}</td><td><span class="sw" style="background:linear-gradient(90deg,${esc(t.col[0])} 50%,${esc(t.col[1])} 50%)"></span>${esc(t.name)}</td><td>${s.pj}</td><td>${d>0?'+':''}${d}</td><td class="pts">${s.pts}${s.adj?'*':''}</td><td><span class="dots" aria-label="${t.last.map(m=>m.r).join(' ')}">${t.last.map(m=>`<i style="background:${dot[m.r]}"></i>`).join('')}</span></td></tr>`}).join('')+'</tbody>';
+}
+function bindRows(){
+  document.querySelectorAll('tbody tr').forEach(tr=>{const t=T.find(x=>x.id===tr.dataset.id);
+    tr.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!pinned&&innerWidth>=560)show(t,tr)});
+    tr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)hide()});
+    tr.addEventListener('focus',()=>{if(!pinned&&!ptr)show(t,tr)});tr.addEventListener('blur',()=>{if(!pinned)hide()});
+    tr.addEventListener('click',e=>{e.stopPropagation();if(t.reg!==cur)setReg(t.reg);pin(t,tr)});
+    tr.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tr.click()}});
+  });
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.stopPropagation();const m=document.querySelector(`#det .mk[data-id="${CSS.escape(b.dataset.id)}"]`);const t=T.find(x=>x.id===b.dataset.id);pin(t,m||b)});
+$('#chips').addEventListener('pointerover',e=>{const b=e.target.closest('.chip');if(!b||pinned)return;const m=document.querySelector(`#det .mk[data-id="${CSS.escape(b.dataset.id)}"]`);show(T.find(x=>x.id===b.dataset.id),m||b)});
+$('#chips').addEventListener('pointerout',e=>{if(!pinned&&e.target.closest('.chip'))hide()});
+
+function setFilt(f){filt=f;for(const k of['all','A','B'])$('#f-'+k).setAttribute('aria-pressed',k===f);drawMap();drawDet()}
+for(const k of['all','A','B'])$('#f-'+k).addEventListener('click',()=>setFilt(k));
+$('#regsel').addEventListener('change',e=>setReg(+e.target.value));
+
+const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+Promise.all([getJ('teams.json'),getJ('regions.json'),getJ('rm.json')]).then(([t,r,rm])=>{
+  T=t;RM=rm.features;
+  REG=r.features.map(f=>Object.assign(f,{bb:bboxOf(f.geometry),count:T.filter(x=>x.reg===f.properties.c).length}));
+  try{const s=+localStorage.getItem('atlas-reg');if(REG.some(f=>f.properties.c===s))cur=s}catch(e){}
+  const order=[15,1,2,3,4,5,13,6,7,16,8,9,14,10,11,12];
+  $('#regsel').innerHTML=order.map(c=>{const f=REG.find(x=>x.properties.c===c);return `<option value="${c}">${esc(shortReg(f.properties.n))} (${f.count})</option>`}).join('');
+  $('#regsel').value=cur;
+  $('#load').remove();$('#stage').hidden=false;
+  table('A');table('B');bindRows();
+  drawMap();drawDet();
+  let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{drawMap();drawDet()},80)});ro.observe($('#mapbox'));ro.observe($('#detbox'));
+  addEventListener('claude:export',e=>e.detail.setRows('#tA',T.slice().sort((a,b)=>a.div.localeCompare(b.div)||a.stats.pos-b.stats.pos).map(t=>({'División':t.div==='A'?'Primera':'Ascenso','Pos':t.stats.pos,'Equipo':t.name,'Pts':t.stats.pts,'Estadio':t.stadium,'Ciudad':t.city,'Últimos 5':t.last.map(m=>`${m.d} ${m.v} ${m.o} ${m.gf}-${m.ga}`).join('; ')}))));
+}).catch(err=>{$('#load').textContent='No se pudieron cargar los datos ('+err.message+').'});
+}
+</script>
+</body>
+</html>

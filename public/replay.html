@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repetición de jugada · demo</title>
+<meta name="claude:search" content="Visor de repetición de una jugada de fútbol a partir de datos de tracking: puntos que se mueven sobre una cancha, con balón, estelas, posesión acumulada y velocidad del jugador seleccionado. Controles de reproducción, línea de tiempo y atajos de teclado. Demo con datos abiertos de un partido de la A-League australiana. Replay, tracking data, pizarra táctica animada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('atlas-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f7f8f2,#0f1a16);--ink:light-dark(#203c34,#e4ece2);--mute:light-dark(#56665d,#9aab9f);
+--green:light-dark(#285b45,#7fb895);--green2:light-dark(#397a59,#93c7a6);--olive:light-dark(#6b8059,#cbc47e);
+--line:light-dark(#dce2d7,#26372f);--surf:light-dark(#fffefa,#15231e);--soft:light-dark(#edf1e7,#1a2b24);
+--grass:light-dark(#3d7552,#1d4331);--grass2:light-dark(#437d59,#214a36);--chalk:light-dark(rgba(255,255,255,.85),rgba(228,236,226,.7))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:400;line-height:1.07;margin:0;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:4px}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,30px)}
+.mark{font:600 26px "Space Grotesk",sans-serif;letter-spacing:-1.2px;text-decoration:none}
+.mark span{color:var(--olive)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:100px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s}
+.pill:hover{border-color:var(--olive);background:var(--soft)}
+.pill.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pill:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--green2);outline-offset:3px}
+h1{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.06em}
+.lede{margin:10px 0 0;max-width:64ch;color:var(--mute);font-size:17px}
+.demo{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:20px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.demo b{color:var(--green);margin-right:8px}
+.board{margin-top:22px;background:var(--surf);border:1px solid var(--line);border-radius:80px 16px 16px 16px;padding:clamp(12px,2vw,20px)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:4px 6px 12px}
+.team{display:flex;align-items:center;gap:10px;font:500 clamp(16px,2vw,22px) "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.team.r{justify-content:flex-end;text-align:right}
+.team i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.clock{text-align:center}
+.clock b{display:block;font:500 clamp(22px,3vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.clock span{font-size:13px;color:var(--mute)}
+canvas{display:block;width:100%;border-radius:12px;touch-action:none;cursor:pointer}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.tl{flex:1 1 260px;position:relative;display:flex;align-items:center;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--green);height:28px;margin:0}
+.ev{position:absolute;top:2px;width:2px;height:10px;background:var(--olive);pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.stats div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font:500 22px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.stats span{font-size:13px;color:var(--mute)}
+.poss{height:8px;border-radius:100px;overflow:hidden;display:flex;margin-top:8px;background:var(--line)}
+.poss i{display:block;height:100%}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.board{border-radius:40px 14px 14px 14px}}
+.keys{margin-top:14px;color:var(--mute);font-size:14px}
+kbd{font:500 12px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surf);color:var(--ink)}
+footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer h2{font-size:22px;color:var(--ink);margin-bottom:8px}
+footer ul{margin:0;padding-left:18px;line-height:1.8}
+footer a{color:var(--green)}
+#load{color:var(--mute);padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><a class="mark" href="./">Atlas<span>.</span></a>
+<div class="acts"><a class="pill" href="./">Volver al atlas</a><button id="theme" class="pill" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="theme-l">Modo oscuro</span></button></div></div>
+<h1>Repetición de jugada</h1>
+<p class="lede">Las posiciones de los 22 jugadores y del balón, diez veces por segundo, reconstruidas desde la transmisión. Toca un jugador para seguir su velocidad y la distancia que recorre.</p>
+<div class="demo"><b>Demo</b>Datos abiertos de un partido de la A-League australiana. Aún no existen datos de tracking abiertos del fútbol chileno.</div>
+
+<div class="board">
+<div id="load">Cargando datos de tracking…</div>
+<div id="ui" hidden>
+<div class="score">
+<div class="team"><i id="hc"></i><span id="hn"></span></div>
+<div class="clock"><b id="clk">00:00</b><span id="meta"></span></div>
+<div class="team r"><span id="an"></span><i id="ac"></i></div>
+</div>
+<canvas id="cv" tabindex="0" aria-label="Cancha con los jugadores en movimiento"></canvas>
+<div class="ctrl">
+<button class="pill on" id="play" type="button" aria-label="Pausa">Pausa</button>
+<div class="tl"><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Línea de tiempo"><span class="ev" id="evm"></span></div>
+<button class="pill" id="goal" type="button">Ver el gol</button>
+<button class="pill" id="spd" type="button" aria-label="Velocidad de reproducción">1×</button>
+<button class="pill on" id="trails" type="button" aria-pressed="true">Estelas</button>
+<button class="pill" id="lbl" type="button">Números</button>
+</div>
+<div class="stats">
+<div><b id="pss">–</b><span>Posesión acumulada</span><div class="poss"><i id="ph"></i><i id="pa"></i></div></div>
+<div><b id="own">–</b><span>Con el balón</span></div>
+<div><b id="sel">Ninguno</b><span id="sels">Toca un jugador</span></div>
+<div><b id="vel">–</b><span id="dist">Velocidad · distancia</span></div>
+</div>
+<p class="keys"><kbd>Espacio</kbd> pausa · <kbd>←</kbd> <kbd>→</kbd> ±5 s · <kbd>↑</kbd> <kbd>↓</kbd> velocidad · <kbd>T</kbd> estelas · <kbd>L</kbd> etiquetas · <kbd>G</kbd> gol · <kbd>Esc</kbd> quitar selección. Los círculos huecos son posiciones estimadas, fuera de cámara.</p>
+</div>
+</div>
+</div></header>
+
+<footer class="band"><div class="wrap">
+<h2>Fuentes</h2>
+<ul>
+<li>Tracking y eventos: <a href="https://github.com/SkillCorner/opendata">SkillCorner Open Data</a> (licencia MIT), partido 1925299: Brisbane Roar 0-1 Perth Glory, A-League 2024/25, 21 dic 2024. El gol (remate de D. Williams tras pase de J. Risdon) está marcado en los eventos del proveedor.</li>
+<li>Visor inspirado en <a href="https://github.com/Sujar-Henry/pitch-replay">pitch-replay</a> (MIT): mismo sistema de coordenadas con origen en el centro, círculos huecos para posiciones no observadas y posesión acumulada hasta el cuadro mostrado.</li>
+<li>Colores de camiseta según la ficha del partido de SkillCorner.</li>
+</ul>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+let C={};
+const readC=()=>{const cs=getComputedStyle(root),g=k=>{const p=document.createElement('i');p.style.color=`var(${k})`;document.body.appendChild(p);const v=getComputedStyle(p).color;p.remove();return v};C={grass:g('--grass'),grass2:g('--grass2'),chalk:g('--chalk'),ink:g('--ink'),paper:g('--paper'),olive:g('--olive')}};
+const themeLbl=()=>{$('#theme-l').textContent=isDark()?'Modo claro':'Modo oscuro'};
+$('#theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('atlas-theme',t)}catch(e){}themeLbl();readC();draw()});
+mq.addEventListener('change',()=>{themeLbl();readC();draw()});themeLbl();
+
+let D,N=0,t=0,playing=true,rate=1,trails=true,labels='num',selected=-1,last=null,cum=[],byP=[];
+const RATES=[.25,.5,1,2,4];
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,S=1,ox=0,oy=0,dpr=1;
+const PL=105,PW=68;
+
+function size(){
+  const w=cv.clientWidth;dpr=Math.min(devicePixelRatio||1,2);
+  const m=w<500?10:18;S=(w-2*m)/PL;W=w;H=Math.round(PW*S+2*m);ox=m;oy=m;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';draw();
+}
+const X=x=>ox+(x/10+PL/2)*S, Y=y=>oy+(y/10+PW/2)*S;
+
+function pitch(){
+  ctx.fillStyle=C.grass;ctx.fillRect(0,0,W,H);
+  const n=12;for(let i=0;i<n;i++)if(i%2){ctx.fillStyle=C.grass2;ctx.fillRect(ox+i*PL/n*S,oy,PL/n*S,PW*S)}
+  ctx.strokeStyle=C.chalk;ctx.lineWidth=Math.max(1.2,S*.12);
+  const R=(x,y,w,h)=>ctx.strokeRect(ox+(x+PL/2)*S,oy+(y+PW/2)*S,w*S,h*S);
+  R(-PL/2,-PW/2,PL,PW);
+  ctx.beginPath();ctx.moveTo(X(0),oy);ctx.lineTo(X(0),oy+PW*S);ctx.stroke();
+  ctx.beginPath();ctx.arc(X(0),Y(0),9.15*S,0,7);ctx.stroke();
+  for(const s of[-1,1]){
+    const gx=s*PL/2;
+    R(s<0?gx:gx-16.5,-20.16,16.5,40.32);R(s<0?gx:gx-5.5,-9.16,5.5,18.32);
+    ctx.beginPath();ctx.arc(ox+(gx-s*11+PL/2)*S,Y(0),9.15*S,s<0?-.93:Math.PI-.93,s<0?.93:Math.PI+.93);ctx.stroke();
+    ctx.fillStyle=C.chalk;ctx.beginPath();ctx.arc(ox+(gx-s*11+PL/2)*S,Y(0),Math.max(1.5,S*.25),0,7);ctx.fill();
+    ctx.fillRect(ox+(gx+PL/2)*S-(s<0?S*1.2:0),Y(-36.6),S*1.2,7.32*S);
+  }
+  ctx.beginPath();ctx.arc(X(0),Y(0),Math.max(1.5,S*.25),0,7);ctx.fill();
+}
+
+function lerpPos(i,f,frac){
+  const a=D.frames[f],b=D.frames[Math.min(f+1,N-1)];
+  const pa=byP[f].get(i);if(!pa)return null;const pb=byP[Math.min(f+1,N-1)].get(i)||pa;
+  return [pa[1]+(pb[1]-pa[1])*frac,pa[2]+(pb[2]-pa[2])*frac,pa[3]];
+}
+
+function draw(){
+  if(!D||!W)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);pitch();
+  const ft=t*D.fps,f=Math.min(N-1,Math.floor(ft)),frac=f<N-1?ft-f:0,fr=D.frames[f];
+  const r=Math.max(6,Math.min(12,S*.95));
+  if(trails){
+    ctx.lineWidth=Math.max(1,S*.18);ctx.lineCap='round';
+    D.players.forEach((p,i)=>{
+      ctx.strokeStyle=p.t==='h'?hex(D.home.col,.55):hex(D.away.col,.6);ctx.beginPath();let on=false;
+      for(let k=Math.max(0,f-30);k<=f;k++){const q=byP[k].get(i);if(!q||!q[3]){on=false;continue}const x=X(q[1]),y=Y(q[2]);if(on)ctx.lineTo(x,y);else ctx.moveTo(x,y);on=true}
+      ctx.stroke();
+    });
+    ctx.strokeStyle=C.chalk;ctx.beginPath();for(let k=Math.max(0,f-15);k<=f;k++){const q=D.frames[k];k===Math.max(0,f-15)?ctx.moveTo(X(q[2]),Y(q[3])):ctx.lineTo(X(q[2]),Y(q[3]))}ctx.stroke();
+  }
+  const own=fr[6];
+  D.players.forEach((p,i)=>{
+    const q=lerpPos(i,f,frac);if(!q)return;
+    const x=X(q[0]),y=Y(q[1]),col=p.t==='h'?D.home.col:D.away.col,num=p.t==='h'?D.home.num:D.away.num;
+    if(i===selected){ctx.strokeStyle=C.olive;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.stroke()}
+    if(i===own){ctx.strokeStyle=C.paper;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+2.5,0,7);ctx.stroke()}
+    ctx.beginPath();ctx.arc(x,y,r,0,7);
+    if(q[2]){ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.2;ctx.stroke()}
+    else{ctx.globalAlpha=.55;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();ctx.globalAlpha=1}
+    if(q[2]&&labels!=='off'&&r>=7){ctx.fillStyle=num;ctx.font=`600 ${Math.round(r*1.05)}px "IBM Plex Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.n,x,y+.5)}
+    if(q[2]&&(labels==='name'||i===selected)){ctx.font='500 13px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.strokeText(p.name,x,y-r-4);ctx.fillStyle='#fff';ctx.fillText(p.name,x,y-r-4)}
+  });
+  const b=D.frames[Math.min(f+1,N-1)],bx=fr[2]+(b[2]-fr[2])*frac,by=fr[3]+(b[3]-fr[3])*frac;
+  ctx.beginPath();ctx.arc(X(bx),Y(by),Math.max(3.5,r*.5),0,7);
+  if(fr[4]){ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.stroke()}else{ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([])}
+  hud(f);
+}
+function hex(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+
+function hud(f){
+  const fr=D.frames[f];{const[hh,mm,ss]=fr[1].split(':');$('#clk').textContent=`${+hh*60+ +mm}:${ss.slice(0,2)}`}
+  const c=cum[f],tot=c[0]+c[1];
+  if(tot){const h=Math.round(100*c[0]/tot);$('#pss').textContent=`${h}% – ${100-h}%`;$('#ph').style.width=h+'%';$('#pa').style.width=(100-h)+'%'}else $('#pss').textContent='–';
+  $('#own').textContent=fr[6]>=0?D.players[fr[6]].name:'Balón suelto';
+  $('#seek').value=Math.round(1000*f/(N-1));
+  if(selected>=0){const p=D.players[selected],[v,d]=motion(selected,f);
+    $('#sel').textContent=p.name;$('#sels').textContent=`${p.t==='h'?D.home.short:D.away.short} · ${p.pos} · #${p.n}`;
+    $('#vel').textContent=v==null?'–':(v*3.6).toFixed(1)+' km/h';$('#dist').textContent=`Recorridos: ${d.toFixed(0)} m en el clip`}
+  else{$('#sel').textContent='Ninguno';$('#sels').textContent='Toca un jugador';$('#vel').textContent='–';$('#dist').textContent='Velocidad · distancia'}
+}
+function motion(i,f){
+  let d=0,prev=null;for(let k=0;k<=f;k++){const q=byP[k].get(i);if(!q||!q[3]){prev=null;continue}if(prev){const s=Math.hypot(q[1]-prev[1],q[2]-prev[2])/10;if(s<1.2)d+=s}prev=q}
+  const a=byP[Math.max(0,f-10)].get(i),b=byP[f].get(i);let v=null;
+  if(a&&b&&a[3]&&b[3]&&f>=10)v=Math.hypot(b[1]-a[1],b[2]-a[2])/10/((f-Math.max(0,f-10))/D.fps);
+  return [v,d];
+}
+
+function loop(ts){
+  if(last!=null&&playing){t+=(ts-last)/1000*rate;const T=(N-1)/D.fps;if(t>=T){t=T;setPlay(false)}}
+  last=ts;draw();requestAnimationFrame(loop);
+}
+function setPlay(p){playing=p;const b=$('#play');b.textContent=p?'Pausa':'Reproducir';b.setAttribute('aria-label',b.textContent);b.classList.toggle('on',p)}
+function seekTo(s){t=Math.max(0,Math.min((N-1)/D.fps,s));draw()}
+function setRate(d){const i=Math.max(0,Math.min(RATES.length-1,RATES.indexOf(rate)+d));rate=RATES[i];$('#spd').textContent=(rate<1?String(rate).replace('0.',',').replace(/^,/,'0,'):rate)+'×'}
+function toggleTrails(){trails=!trails;$('#trails').classList.toggle('on',trails);$('#trails').setAttribute('aria-pressed',trails);draw()}
+const LBL=['num','name','off'],LTXT={num:'Números',name:'Nombres',off:'Sin etiquetas'};
+function cycleLbl(){labels=LBL[(LBL.indexOf(labels)+1)%3];$('#lbl').textContent=LTXT[labels];draw()}
+const goal=()=>{seekTo((D.event.frame-D.frames[0][0])/D.fps-4);setPlay(true)};
+
+$('#play').addEventListener('click',()=>{if(!playing&&t>=(N-1)/D.fps-.01)t=0;setPlay(!playing)});
+$('#seek').addEventListener('input',e=>{seekTo(e.target.value/1000*(N-1)/D.fps)});
+$('#spd').addEventListener('click',()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];setRate(0)});
+$('#trails').addEventListener('click',toggleTrails);$('#lbl').addEventListener('click',cycleLbl);$('#goal').addEventListener('click',goal);
+cv.addEventListener('pointerdown',e=>{
+  const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top,ft=t*D.fps,f=Math.min(N-1,Math.floor(ft));
+  let best=-1,bd=Math.max(16,S*2);
+  D.players.forEach((p,i)=>{const q=lerpPos(i,f,ft-f);if(!q)return;const d=Math.hypot(X(q[0])-mx,Y(q[1])-my);if(d<bd){bd=d;best=i}});
+  selected=best;draw();
+});
+addEventListener('keydown',e=>{
+  if(!D||e.target.closest('input,select,textarea'))return;
+  const k=e.key;
+  if(k===' '){e.preventDefault();$('#play').click()}
+  else if(k==='ArrowLeft'){e.preventDefault();seekTo(t-5)}else if(k==='ArrowRight'){e.preventDefault();seekTo(t+5)}
+  else if(k==='ArrowUp'){e.preventDefault();setRate(1)}else if(k==='ArrowDown'){e.preventDefault();setRate(-1)}
+  else if(k==='t'||k==='T')toggleTrails();else if(k==='l'||k==='L')cycleLbl();else if(k==='g'||k==='G')goal();
+  else if(k==='Escape'){selected=-1;draw()}
+});
+
+fetch('replay-clip.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  D=d;N=d.frames.length;
+  byP=d.frames.map(f=>new Map(f[7].map(p=>[p[0],p])));
+  let h=0,a=0;cum=d.frames.map(f=>{if(f[5]==='h')h++;else if(f[5]==='a')a++;return[h,a]});
+  $('#hn').textContent=d.home.short;$('#an').textContent=d.away.short;$('#hn').title=d.home.name;$('#an').title=d.away.name;$('#hc').style.background=d.home.col;$('#ac').style.background=d.away.col;
+  $('#ph').style.background=d.home.col;$('#pa').style.background=d.away.col;
+  $('#meta').textContent=`2.º tiempo · ${d.score[0]}-${d.score[1]} final`;
+  $('#evm').style.left=`calc(${100*(d.event.frame-d.frames[0][0])/(N-1)}% - 1px)`;$('#evm').title=d.event.label;
+  $('#load').remove();$('#ui').hidden=false;readC();
+  const ro=new ResizeObserver(size);ro.observe(cv);size();requestAnimationFrame(loop);
+}).catch(err=>{$('#load').textContent='No se pudieron cargar los datos ('+err.message+').'});
+}
+</script>
+</body>
+</html>

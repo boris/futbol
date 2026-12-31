@@ -4,6 +4,10 @@ Interactive map of the 32 clubs in Chile's Liga de Primera and Liga de Ascenso (
 
 Static site: `public/` holds `index.html` plus three JSON files (`teams.json`, `regions.json`, `rm.json`). No build step.
 
+## Replay demo
+
+`public/replay.html` is a browser replay viewer for football tracking data, inspired by [pitch-replay](https://github.com/Sujar-Henry/pitch-replay) (MIT). It plays a 39-second clip around the only goal of SkillCorner Open Data match 1925299 (Brisbane Roar 0-1 Perth Glory, A-League 2024/25), stored in `public/replay-clip.json`. It is a demo: there is no open tracking data for Chilean football.
+
 ## Deploy (Cloudflare Workers, static assets)
 
 ```bash

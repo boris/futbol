@@ -6,7 +6,17 @@ Static site: `public/` holds `index.html` plus three JSON files (`teams.json`, `
 
 ## Replay demo
 
-`public/replay.html` is a browser replay viewer for football tracking data, inspired by [pitch-replay](https://github.com/Sujar-Henry/pitch-replay) (MIT). It plays a 39-second clip around the only goal of SkillCorner Open Data match 1925299 (Brisbane Roar 0-1 Perth Glory, A-League 2024/25), stored in `public/replay-clip.json`. It is a demo: there is no open tracking data for Chilean football.
+`public/replay.html` replays a full match from tracking data: Real Madrid 2-0 FC Barcelona (LaLiga, 1 March 2020), match 3442 of the [2020 SkillCorner Open Data release](https://github.com/SkillCorner/opendata/tree/1b99d40) (MIT). It shows every frame at 10 fps, with player speed, running distance, sprints, a heat map, ball speed and physical stats tables. Viewer inspired by [pitch-replay](https://github.com/Sujar-Henry/pitch-replay) (MIT). It is a demo: there is no open tracking data for Chilean football.
+
+- `public/replays/clasico-2020/meta.json`: teams, players, events and per-player stats.
+- `public/replays/clasico-2020/track.bin.gz`: every frame in a compact binary format (3 MB). The format is documented in `scripts/mkmatch.py`.
+- `scripts/mkmatch.py`: converts a SkillCorner v1 match (`match_data.json` + `structured_data.json`) into those two files:
+
+  ```bash
+  python3 scripts/mkmatch.py <dir with the two SkillCorner files> public/replays/<id>
+  ```
+
+Speeds are computed only inside continuous observations of one object (same `track_id`, consecutive frames). Nothing is filled in off camera, so distances count only the time a player was on screen. Ball speed is measured only below 1.5 m, because single-camera height estimates are unreliable for lofted balls.
 
 ## Deploy (Cloudflare Workers, static assets)
 

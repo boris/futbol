@@ -1,5 +1,7 @@
 {
   "name": "futbol",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  // Required by `wrangler preview` (non-production branch builds). Empty is valid.
+  "previews": {}
 }

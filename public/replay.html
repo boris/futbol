@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Madrid 2-0 Barcelona · repetición con tracking</title>
+<meta name="claude:search" content="Visor del partido completo Real Madrid 2-0 FC Barcelona (LaLiga, 1 de marzo de 2020) a partir de datos de tracking: los jugadores y el balón se mueven sobre una cancha diez veces por segundo. Velocidad en carrera y distancia de cada jugador, sprints, mapa de calor, velocidad del balón, posesión, goles de Vinícius y Mariano. Tablas de estadísticas físicas por equipo. Clásico, replay, tracking data, métricas físicas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('atlas-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f7f8f2,#0f1a16);--ink:light-dark(#203c34,#e4ece2);--mute:light-dark(#56665d,#9aab9f);
+--green:light-dark(#285b45,#7fb895);--green2:light-dark(#397a59,#93c7a6);--olive:light-dark(#6b8059,#cbc47e);
+--line:light-dark(#dce2d7,#26372f);--surf:light-dark(#fffefa,#15231e);--soft:light-dark(#edf1e7,#1a2b24);
+--grass:light-dark(#3d7552,#1d4331);--grass2:light-dark(#437d59,#214a36);--chalk:light-dark(rgba(255,255,255,.85),rgba(228,236,226,.7))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:400;line-height:1.07;margin:0;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:4px}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,30px)}
+.mark{font:600 26px "Space Grotesk",sans-serif;letter-spacing:-1.2px;text-decoration:none}
+.mark span{color:var(--olive)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:100px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s;white-space:nowrap}
+.pill:hover{border-color:var(--olive);background:var(--soft)}
+.pill.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+.pill:disabled{opacity:.45;cursor:default}
+.pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pill:focus-visible,input:focus-visible,canvas:focus-visible,th button:focus-visible,tr:focus-visible{outline:3px solid var(--green2);outline-offset:3px}
+h1{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.06em}
+.lede{margin:10px 0 0;max-width:68ch;color:var(--mute);font-size:17px}
+.demo{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:20px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.demo b{color:var(--green);margin-right:8px}
+.board{margin-top:22px;background:var(--surf);border:1px solid var(--line);border-radius:80px 16px 16px 16px;padding:clamp(12px,2vw,20px)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:4px 6px 12px}
+.team{display:flex;align-items:center;gap:10px;font:500 clamp(16px,2vw,22px) "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.team.r{justify-content:flex-end;text-align:right}
+.team i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.clock{text-align:center;max-width:min(46vw,360px)}
+.clock b{display:block;font:500 clamp(22px,3vw,32px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.clock b em{font-style:normal;color:var(--olive);margin:0 .35em}
+.clock>span{font-size:13px;color:var(--mute)}
+.stage{position:relative}
+canvas{display:block;width:100%;border-radius:12px;touch-action:none;cursor:pointer}
+.gap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gap[hidden]{display:none}
+.gap span{background:rgba(0,0,0,.55);color:#fff;border-radius:100px;padding:8px 16px;font-size:14px;max-width:90%;text-align:center}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.tl{flex:1 1 100%;position:relative;min-height:44px;display:flex;align-items:center;order:-1}
+input[type=range]{width:100%;accent-color:var(--green);height:28px;margin:0;position:relative;z-index:1}
+.mk{position:absolute;top:0;width:3px;height:12px;border-radius:2px;background:var(--olive);transform:translateX(-1px);pointer-events:none}
+.mk.sub{height:7px;width:2px;background:var(--mute);opacity:.7}
+.mk.ht{height:44px;width:1px;background:var(--mute);opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:36px;padding:0 14px;font-size:14px}
+.chip b{color:var(--olive);font-weight:600}
+.chip.on b{color:inherit}
+.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.live>div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.live b{display:block;font:500 22px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live span{display:block;font-size:13px;color:var(--mute)}
+.poss{height:8px;border-radius:100px;overflow:hidden;display:flex;margin-top:8px;background:var(--line)}
+.poss i{display:block;height:100%}
+.pcard{margin-top:12px;display:none;grid-template-columns:auto 1fr auto;gap:10px 16px;align-items:center;background:var(--soft);border-radius:14px;padding:14px 16px}
+.pcard.on{display:grid}
+.pcard .who{font:500 22px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.pcard .who small{display:block;font:400 13px "IBM Plex Sans",sans-serif;color:var(--mute);letter-spacing:0;margin-top:4px}
+.pcard dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
+.pcard dt{font-size:12px;color:var(--mute)}
+.pcard dd{margin:0;font:500 18px "Space Grotesk",sans-serif}
+.pcard .acts{justify-content:flex-end}
+.dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 14px "IBM Plex Sans",sans-serif;border:1.5px solid rgba(0,0,0,.45)}
+@media(max-width:560px){.team{font-size:15px}}
+@media(max-width:820px){.live{grid-template-columns:repeat(2,minmax(0,1fr))}.board{border-radius:40px 14px 14px 14px}.pcard{grid-template-columns:auto 1fr}.pcard .acts{grid-column:1/-1;justify-content:flex-start}}
+.keys{margin-top:14px;color:var(--mute);font-size:14px}
+kbd{font:500 12px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surf);color:var(--ink)}
+section.band h2{font-size:clamp(26px,3vw,38px);margin-bottom:6px}
+.sub-l{color:var(--mute);margin:0 0 18px;max-width:72ch}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:1000px){.tables{grid-template-columns:minmax(0,1fr)}}
+.tbox{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px 6px 6px;overflow-x:auto}
+.tbox h3{font-size:22px;display:flex;align-items:center;gap:10px;padding:0 10px 8px}
+.tbox h3 i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mute);text-align:right;padding:0;white-space:nowrap}
+th:nth-child(-n+2){text-align:left}
+th button{all:unset;cursor:pointer;padding:8px 6px;display:block;border-radius:6px}
+th button[aria-sort]{color:var(--ink)}
+th button[aria-sort=descending]::after{content:" ↓"}th button[aria-sort=ascending]::after{content:" ↑"}
+td{padding:7px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+td:nth-child(-n+2){text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tbody tr.sel{background:var(--soft);box-shadow:inset 3px 0 var(--olive)}
+td.n{color:var(--mute)}
+td small{color:var(--mute);margin-left:6px}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--green2);vertical-align:middle;margin-left:8px;opacity:.75}
+.peaks{display:flex;flex-wrap:wrap;gap:8px}
+footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer h2{font-size:22px;color:var(--ink);margin-bottom:8px}
+footer ul{margin:0;padding-left:18px;line-height:1.8;max-width:100ch}
+footer a{color:var(--green)}
+#load{color:var(--mute);padding:40px 0;text-align:center}
+#load progress{display:block;margin:12px auto 0;width:min(320px,80%);accent-color:var(--green)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="top"><a class="mark" href="./">Atlas<span>.</span></a>
+<div class="acts"><a class="pill" href="./">Volver al atlas</a><button id="theme" class="pill" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="theme-l">Modo oscuro</span></button></div></div>
+<h1>Real Madrid 2-0 Barcelona</h1>
+<p class="lede">El Clásico del 1 de marzo de 2020, completo: la posición de cada jugador y del balón diez veces por segundo, reconstruida desde la transmisión. Toca un jugador para ver su velocidad, la distancia que lleva y su mapa de calor.</p>
+<div class="demo"><b>Demo</b>Datos abiertos de SkillCorner. Aún no existen datos de tracking abiertos del fútbol chileno.</div>
+
+<div class="board">
+<div id="load">Cargando el partido (3 MB)…<progress id="prog" max="1" value="0"></progress></div>
+<div id="ui" hidden>
+<div class="score">
+<div class="team"><i id="hc"></i><span id="hn"></span></div>
+<div class="clock"><b><span id="sh">0</span><em>·</em><span id="clk">0:00</span><em>·</em><span id="sa">0</span></b><span id="per"></span></div>
+<div class="team r"><span id="an"></span><i id="ac"></i></div>
+</div>
+<div class="stage"><canvas id="cv" tabindex="0" aria-label="Cancha con los jugadores en movimiento"></canvas><div class="gap" id="gap" hidden><span>Sin datos: la transmisión muestra una repetición o un primer plano</span></div></div>
+<div class="ctrl">
+<div class="tl" id="tl"><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Línea de tiempo del partido"></div>
+<button class="pill on" id="play" type="button">Pausa</button>
+<button class="pill" id="spd" type="button" aria-label="Velocidad de reproducción">1×</button>
+<button class="pill on" id="skip" type="button" aria-pressed="true" title="Salta los tramos sin datos de más de 2 s">Saltar repeticiones</button>
+<button class="pill on" id="trails" type="button" aria-pressed="true">Estelas</button>
+<button class="pill" id="lbl" type="button">Números</button>
+<button class="pill" id="heat" type="button" aria-pressed="false" disabled title="Elige un jugador">Mapa de calor</button>
+</div>
+<div class="chips" id="chips"></div>
+<div class="live">
+<div><b id="pss">–</b><span>Posesión acumulada</span><div class="poss"><i id="ph"></i><i id="pa"></i></div></div>
+<div><b id="own">–</b><span>Con el balón</span></div>
+<div><b id="bv">–</b><span id="bvs">Velocidad del balón</span></div>
+<div><b id="vel">–</b><span id="vels">Toca un jugador</span></div>
+</div>
+<div class="pcard" id="pcard">
+<div class="dot" id="pdot"></div>
+<div class="who" id="pwho"></div>
+<div class="acts"><button class="pill chip" id="ptop" type="button">Ver su pico de velocidad</button><button class="pill chip" id="pclr" type="button">Quitar</button></div>
+<dl id="pdl"></dl>
+</div>
+<p class="keys"><kbd>Espacio</kbd> pausa · <kbd>←</kbd> <kbd>→</kbd> ±5 s · <kbd>↑</kbd> <kbd>↓</kbd> velocidad · <kbd>G</kbd> próximo gol · <kbd>H</kbd> mapa de calor · <kbd>T</kbd> estelas · <kbd>L</kbd> etiquetas · <kbd>Esc</kbd> quitar selección. Los puntos sin número son jugadores que el proveedor no identificó en ese cuadro; el punto oscuro es el árbitro.</p>
+</div>
+</div>
+</div></header>
+
+<section class="band" id="stats" hidden><div class="wrap">
+<h2>Estadísticas físicas</h2>
+<p class="sub-l">Calculadas solo con lo que la cámara mostró. «Distancia» es la recorrida mientras el jugador estaba en pantalla, por eso conviene comparar el <b>ritmo</b> (metros por minuto en pantalla). Toca una fila para seguir al jugador; ordena con los encabezados.</p>
+<div class="tables" id="tables"></div>
+<h2 style="font-size:26px;margin:28px 0 10px">Balones más rápidos</h2>
+<p class="sub-l">Velocidad horizontal sostenida durante tres cuadros, con el balón bajo 1,5 m de altura. Toca uno para verlo.</p>
+<div class="peaks" id="peaks"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<h2>Fuentes y método</h2>
+<ul>
+<li>Tracking: <a href="https://github.com/SkillCorner/opendata/tree/1b99d40">SkillCorner Open Data, publicación 2020</a> (licencia MIT), partido 3442. Es tracking desde la transmisión de TV, sin corrección manual: en promedio aparecen 14 de los 22 jugadores por cuadro y cerca del 95 % de las identidades es correcta, según el propio proveedor.</li>
+<li>Velocidad: solo dentro de observaciones continuas del mismo objeto (mismo <code>track_id</code>, cuadros consecutivos), con un suavizado de 0,5 s; los saltos de más de 1,2 m en 0,1 s se tratan como errores de identidad. Velocidad máxima: la mejor media de 1 s. Sprint: más de 25,2 km/h durante al menos 1 s. Alta intensidad: distancia sobre 19,8 km/h. No se rellena nada fuera de cámara.</li>
+<li>Balón: la altura que estima una sola cámara no es fiable con el balón en el aire, por eso su velocidad solo se mide bajo 1,5 m. Los goles (Vinícius 71', Mariano 90+2') y los cambios se ubicaron con el reloj del partido y la ficha del proveedor.</li>
+<li>Visor inspirado en <a href="https://github.com/Sujar-Henry/pitch-replay">pitch-replay</a> (MIT). Colores de camiseta según la ficha del partido de SkillCorner.</li>
+</ul>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+let C={};
+const readC=()=>{const g=k=>{const p=document.createElement('i');p.style.color=`var(${k})`;document.body.appendChild(p);const v=getComputedStyle(p).color;p.remove();return v};C={grass:g('--grass'),grass2:g('--grass2'),chalk:g('--chalk'),ink:g('--ink'),paper:g('--paper'),olive:g('--olive')}};
+const themeLbl=()=>{$('#theme-l').textContent=isDark()?'Modo claro':'Modo oscuro'};
+$('#theme').addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('atlas-theme',t)}catch(e){}themeLbl();readC();draw()});
+mq.addEventListener('change',()=>{themeLbl();readC();draw()});themeLbl();
+
+const BASE='replays/clasico-2020/';
+let M,NF=0,dv,off,cumH,cumA,hasData,nextData;
+let t=0,playing=true,rate=1,trails=true,labels='num',selected=-1,heat=false,skip=true,last=null,heatGrid=null,cumDist=null,seeking=false;
+const RATES=[.5,1,2,4,8,16];
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,S=1,ox=0,oy=0,dpr=1,PL=105,PW=68;
+
+// ---- binary track (format documented in scripts/mkmatch.py)
+const FH=12,EN=6; // frame header <BHBBhhBBB, entry <BhhB
+function parse(buf){
+  dv=new DataView(buf);
+  if(String.fromCharCode(...new Uint8Array(buf,0,4))!=='TRK1')throw new Error('formato desconocido');
+  NF=dv.getUint32(4,true);off=new Uint32Array(NF);cumH=new Uint32Array(NF);cumA=new Uint32Array(NF);hasData=new Uint8Array(NF);
+  let o=8,h=0,a=0;
+  for(let f=0;f<NF;f++){off[f]=o;const p=dv.getUint8(o+3);if(p===1)h++;else if(p===2)a++;cumH[f]=h;cumA[f]=a;const n=dv.getUint8(o+11);hasData[f]=n>0||dv.getInt16(o+5,true)!==-32768;o+=FH+n*EN}
+  if(o!==buf.byteLength)throw new Error('datos incompletos');
+  nextData=new Int32Array(NF);let nx=-1;for(let f=NF-1;f>=0;f--){if(hasData[f])nx=f;nextData[f]=nx}
+}
+const per=f=>dv.getUint8(off[f]),clockDs=f=>dv.getUint16(off[f]+1,true),owner=f=>dv.getUint8(off[f]+4);
+function ball(f){const o=off[f],x=dv.getInt16(o+5,true);if(x===-32768)return null;return{x,y:dv.getInt16(o+7,true),z:dv.getUint8(o+9),v:dv.getUint8(o+10)}}
+function ents(f){const o=off[f],n=dv.getUint8(o+11),r=new Array(n);for(let k=0;k<n;k++){const p=o+FH+k*EN;r[k]=[dv.getUint8(p),dv.getInt16(p+1,true),dv.getInt16(p+3,true),dv.getUint8(p+5)]}return r}
+function find(f,id){const o=off[f],n=dv.getUint8(o+11);for(let k=0;k<n;k++){const p=o+FH+k*EN;if(dv.getUint8(p)===id)return[id,dv.getInt16(p+1,true),dv.getInt16(p+3,true),dv.getUint8(p+5)]}return null}
+
+function size(){
+  const w=cv.clientWidth;dpr=Math.min(devicePixelRatio||1,2);
+  const m=w<500?10:18;S=(w-2*m)/PL;W=w;H=Math.round(PW*S+2*m);ox=m;oy=m;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';draw();
+}
+// provider: decimetres, origin at the centre, y up; the canvas y grows downward
+const X=x=>ox+(x/10+PL/2)*S, Y=y=>oy+(-y/10+PW/2)*S;
+
+function pitch(){
+  ctx.fillStyle=C.grass;ctx.fillRect(0,0,W,H);
+  const n=12;for(let i=0;i<n;i++)if(i%2){ctx.fillStyle=C.grass2;ctx.fillRect(ox+i*PL/n*S,oy,PL/n*S,PW*S)}
+  ctx.strokeStyle=C.chalk;ctx.lineWidth=Math.max(1.2,S*.12);
+  const R=(x,y,w,h)=>ctx.strokeRect(ox+(x+PL/2)*S,oy+(y+PW/2)*S,w*S,h*S);
+  R(-PL/2,-PW/2,PL,PW);
+  ctx.beginPath();ctx.moveTo(X(0),oy);ctx.lineTo(X(0),oy+PW*S);ctx.stroke();
+  ctx.beginPath();ctx.arc(X(0),Y(0),9.15*S,0,7);ctx.stroke();
+  for(const s of[-1,1]){
+    const gx=s*PL/2;
+    R(s<0?gx:gx-16.5,-20.16,16.5,40.32);R(s<0?gx:gx-5.5,-9.16,5.5,18.32);
+    ctx.beginPath();ctx.arc(ox+(gx-s*11+PL/2)*S,Y(0),9.15*S,s<0?-.93:Math.PI-.93,s<0?.93:Math.PI+.93);ctx.stroke();
+    ctx.fillStyle=C.chalk;ctx.beginPath();ctx.arc(ox+(gx-s*11+PL/2)*S,Y(0),Math.max(1.5,S*.25),0,7);ctx.fill();
+    ctx.fillRect(ox+(gx+PL/2)*S-(s<0?S*1.2:0),oy+(PW/2-3.66)*S,S*1.2,7.32*S);
+  }
+  ctx.beginPath();ctx.arc(X(0),Y(0),Math.max(1.5,S*.25),0,7);ctx.fill();
+}
+function hex(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+const teamOf=id=>id<250?M.players[id].t:id===250?'h':'a';
+const kit=t=>t==='h'?M.home:M.away;
+
+function drawHeat(f){
+  if(!heat||!heatGrid)return;
+  const {g,gx,gy,max}=heatGrid,cw=PL/gx*S,ch=PW/gy*S,flip=per(f)===2;
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const v=g[j*gx+i];if(!v)continue;
+    const a=Math.min(.85,.12+.73*Math.sqrt(v/max)),ci=flip?gx-1-i:i,cj=flip?gy-1-j:j;
+    ctx.fillStyle=`rgba(255,214,90,${a})`;ctx.fillRect(ox+ci*cw,oy+cj*ch,cw+.5,ch+.5)}
+}
+
+function draw(){
+  if(!M||!W)return;
+  const ft=t*M.fps,f=Math.min(NF-1,Math.floor(ft)),frac=f<NF-1?ft-f:0,g=Math.min(NF-1,f+1);
+  ctx.setTransform(dpr,0,0,dpr,0,0);pitch();drawHeat(f);
+  const r=Math.max(6,Math.min(12,S*.95));
+  const cur=ents(f),nxt=new Map(ents(g).map(e=>[e[0],e]));
+  if(trails){
+    ctx.lineWidth=Math.max(1,S*.18);ctx.lineCap='round';
+    const paths=new Map();
+    for(let k=Math.max(0,f-30);k<=f;k++){if(per(k)!==per(f))continue;for(const e of ents(k)){if(e[0]>=250)continue;let p=paths.get(e[0]);if(!p){p=[];paths.set(e[0],p)}p.push([k,e[1],e[2]])}}
+    for(const [id,p] of paths){
+      ctx.strokeStyle=hex(kit(M.players[id].t).col,.55);ctx.beginPath();
+      for(let i=0;i<p.length;i++){const q=p[i];if(i&&q[0]===p[i-1][0]+1)ctx.lineTo(X(q[1]),Y(q[2]));else ctx.moveTo(X(q[1]),Y(q[2]))}
+      ctx.stroke();
+    }
+    ctx.strokeStyle=C.chalk;ctx.beginPath();let on=false;
+    for(let k=Math.max(0,f-15);k<=f;k++){const b=ball(k);if(!b||per(k)!==per(f)){on=false;continue}on?ctx.lineTo(X(b.x),Y(b.y)):ctx.moveTo(X(b.x),Y(b.y));on=true}ctx.stroke();
+  }
+  const own=owner(f);
+  cur.sort((a,b)=>(b[0]>=250)-(a[0]>=250)); // unidentified and referee underneath
+  for(const e of cur){
+    const n=nxt.get(e[0]),x=X(e[1]+((n?n[1]:e[1])-e[1])*frac),y=Y(e[2]+((n?n[2]:e[2])-e[2])*frac),id=e[0];
+    if(id===252){ctx.beginPath();ctx.arc(x,y,r*.55,0,7);ctx.fillStyle='#1d1d1b';ctx.fill();ctx.strokeStyle='#f2d33a';ctx.lineWidth=1.5;ctx.stroke();continue}
+    const k=kit(teamOf(id));
+    if(id>=250){ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,r*.8,0,7);ctx.fillStyle=k.col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;continue}
+    const p=M.players[id];
+    if(id===selected){ctx.strokeStyle=C.olive;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.stroke()}
+    if(id===own){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+2.5,0,7);ctx.stroke()}
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=k.col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.2;ctx.stroke();
+    if(labels!=='off'&&r>=7){ctx.fillStyle=k.num;ctx.font=`600 ${Math.round(r*1.05)}px "IBM Plex Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.n,x,y+.5)}
+    if(labels==='name'||id===selected){ctx.font='500 13px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.strokeText(p.name,x,y-r-4);ctx.fillStyle='#fff';ctx.fillText(p.name,x,y-r-4)}
+  }
+  const b=ball(f);
+  if(b){const b2=ball(g)||b,bx=b.x+(b2.x-b.x)*frac,by=b.y+(b2.y-b.y)*frac,br=Math.max(3.5,r*.5)*(1+Math.min(.7,b.z/60));
+    if(b.z>8){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X(bx),Y(by)+br*.6,br,br*.45,0,0,7);ctx.fill()}
+    ctx.beginPath();ctx.arc(X(bx),Y(by),br,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.stroke()}
+  $('#gap').hidden=!!hasData[f];
+  hud(f);
+}
+
+const fmtClock=ds=>{const s=Math.floor(ds/10);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const kmh=v=>v.toFixed(1).replace('.',',')+' km/h';
+const num=n=>Math.round(n).toLocaleString('es-CL');
+function scoreAt(f){let h=0,a=0;for(const e of M.events)if(e.k==='goal'&&e.f<=f){e.t==='h'?h++:a++}return[h,a]}
+function hud(f){
+  $('#clk').textContent=fmtClock(clockDs(f));
+  const [sh,sa]=scoreAt(f);$('#sh').textContent=sh;$('#sa').textContent=sa;
+  $('#per').textContent=(per(f)===1?'1.er tiempo':'2.º tiempo')+' · '+M.comp;
+  const h=cumH[f],a=cumA[f];
+  if(h+a){const ph=Math.round(100*h/(h+a));$('#pss').textContent=`${ph}% – ${100-ph}%`;$('#ph').style.width=ph+'%';$('#pa').style.width=(100-ph)+'%'}else $('#pss').textContent='–';
+  const o=owner(f);$('#own').textContent=o<250?M.players[o].name:'Balón suelto';
+  const b=ball(f);
+  if(!b){$('#bv').textContent='–';$('#bvs').textContent='Balón fuera de cámara'}
+  else{$('#bv').textContent=b.v===255?'–':b.v+' km/h';$('#bvs').textContent=b.z>=15?`Balón en el aire · ${(b.z/10).toFixed(1).replace('.',',')} m`:'Velocidad del balón'}
+  if(!seeking)$('#seek').value=Math.round(1000*f/(NF-1));
+  if(selected>=0){const pl=M.players[selected],e=find(f,selected);
+    $('#vel').textContent=e&&e[3]!==255?kmh(e[3]/4):'–';
+    $('#vels').textContent=`${pl.name}: ${e?'en pantalla':'fuera de cámara'}`;
+    const dd=$('#pdist');if(dd)dd.textContent=num(cumDist[f])+' m';
+  }
+}
+
+// ---- selection
+function selectPlayer(i){
+  selected=i;heatGrid=null;cumDist=null;
+  $('#heat').disabled=i<0;$('#heat').title=i<0?'Elige un jugador':'Dónde estuvo en pantalla, en la orientación del tiempo que se está viendo';
+  document.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.i===i));
+  if(i<0){$('#pcard').classList.remove('on');$('#vel').textContent='–';$('#vels').textContent='Toca un jugador';setHeat(false);return}
+  const p=M.players[i],k=kit(p.t);
+  // one pass over the match: heat grid (first-half orientation) and running on-screen distance
+  const gx=21,gy=14,g=new Float32Array(gx*gy);cumDist=new Float32Array(NF);let d=0,max=0;
+  for(let f=0;f<NF;f++){const e=find(f,i);if(e){if(e[3]!==255)d+=Math.round(e[3])/4/3.6/M.fps;let x=e[1]/10,y=-e[2]/10;if(per(f)===2){x=-x;y=-y}
+      const cx=Math.min(gx-1,Math.max(0,Math.floor((x+PL/2)/PL*gx))),cy=Math.min(gy-1,Math.max(0,Math.floor((y+PW/2)/PW*gy)));const v=++g[cy*gx+cx];if(v>max)max=v}
+    cumDist[f]=d}
+  heatGrid={g,gx,gy,max};
+  $('#pdot').style.background=k.col;$('#pdot').style.color=k.num;$('#pdot').textContent=p.n;
+  $('#pwho').textContent=p.name;const sm=document.createElement('small');
+  sm.textContent=`${k.short} · ${p.pos} · ${p.full} · ${p.off?`${Math.round(p.on)}'–${Math.round(p.off)}'`:p.on?`desde el ${Math.round(p.on)}'`:'todo el partido'}`;$('#pwho').append(sm);
+  const rows=[['Distancia hasta ahora','<span id="pdist">–</span>'],['Distancia en pantalla',num(p.dist)+' m'],['Ritmo',p.obs?num(p.dist/(p.obs/60))+' m/min':'–'],['Tiempo en pantalla',Math.round(p.obs/60)+' min'],['Vel. máxima',kmh(p.top)],['Sprints',p.spr],['Alta intensidad',num(p.hsr)+' m']];
+  $('#pdl').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('#ptop').disabled=p.top_f==null;
+  $('#pcard').classList.add('on');draw();
+}
+function setHeat(on){heat=on&&selected>=0;$('#heat').classList.toggle('on',heat);$('#heat').setAttribute('aria-pressed',heat);draw()}
+
+// ---- playback
+function loop(ts){
+  if(last!=null&&playing){
+    t+=Math.min(.25,(ts-last)/1000)*rate;const T=(NF-1)/M.fps;if(t>=T){t=T;setPlay(false)}
+    if(skip){const f=Math.floor(t*M.fps);if(f<NF&&!hasData[f]){const n=nextData[f];if(n<0){t=T;setPlay(false)}else if(n-f>2*M.fps)t=n/M.fps}}
+  }
+  last=ts;draw();requestAnimationFrame(loop);
+}
+function setPlay(p){playing=p;const b=$('#play');b.textContent=p?'Pausa':'Reproducir';b.classList.toggle('on',p)}
+function seekF(f,play){t=Math.max(0,Math.min(NF-1,f))/M.fps;if(play)setPlay(true);draw()}
+function setRate(d){const i=Math.max(0,Math.min(RATES.length-1,RATES.indexOf(rate)+d));rate=RATES[i];$('#spd').textContent=String(rate).replace('.',',')+'×'}
+function toggle(id,v){const b=$(id);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)}
+const LBL=['num','name','off'],LTXT={num:'Números',name:'Nombres',off:'Sin etiquetas'};
+function cycleLbl(){labels=LBL[(LBL.indexOf(labels)+1)%3];$('#lbl').textContent=LTXT[labels];draw()}
+function nextGoal(){const f=Math.floor(t*M.fps),gs=M.events.filter(e=>e.k==='goal'),e=gs.find(e=>e.f-8*M.fps>f+5)||gs[0];seekF(e.f-8*M.fps,true)}
+
+$('#play').addEventListener('click',()=>{if(!playing&&t>=(NF-1)/M.fps-.01)t=0;setPlay(!playing)});
+const sk=$('#seek');sk.addEventListener('pointerdown',()=>seeking=true);addEventListener('pointerup',()=>seeking=false);
+sk.addEventListener('input',e=>{t=e.target.value/1000*(NF-1)/M.fps;draw()});
+$('#spd').addEventListener('click',()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];setRate(0)});
+$('#skip').addEventListener('click',()=>{skip=!skip;toggle('#skip',skip)});
+$('#trails').addEventListener('click',()=>{trails=!trails;toggle('#trails',trails);draw()});
+$('#lbl').addEventListener('click',cycleLbl);$('#heat').addEventListener('click',()=>setHeat(!heat));
+$('#pclr').addEventListener('click',()=>selectPlayer(-1));
+$('#ptop').addEventListener('click',()=>{const p=M.players[selected];seekF(p.top_f-3*M.fps,true)});
+cv.addEventListener('pointerdown',e=>{
+  const rc=cv.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top,f=Math.min(NF-1,Math.floor(t*M.fps));
+  let best=-1,bd=Math.max(16,S*2);
+  for(const q of ents(f)){if(q[0]>=250)continue;const d=Math.hypot(X(q[1])-mx,Y(q[2])-my);if(d<bd){bd=d;best=q[0]}}
+  if(best>=0||selected>=0)selectPlayer(best);
+});
+addEventListener('keydown',e=>{
+  if(!M||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k===' '){if(e.target.closest('button,tr'))return;e.preventDefault();$('#play').click()}
+  else if(k==='arrowleft'){e.preventDefault();t=Math.max(0,t-5);draw()}else if(k==='arrowright'){e.preventDefault();t=Math.min((NF-1)/M.fps,t+5);draw()}
+  else if(k==='arrowup'){e.preventDefault();setRate(1)}else if(k==='arrowdown'){e.preventDefault();setRate(-1)}
+  else if(k==='t')$('#trails').click();else if(k==='l')cycleLbl();else if(k==='g')nextGoal();else if(k==='h'&&selected>=0)setHeat(!heat);
+  else if(k==='escape')selectPlayer(-1);
+});
+
+// ---- tables
+const mins=p=>(p.off||M.full)-p.on, rateOf=p=>p.obs?p.dist/(p.obs/60):0;
+const COLS=[['n','#',p=>p.n],['name','Jugador',p=>p.name],['min','Min',mins],['dist','Distancia',p=>p.dist],['rate','Ritmo',rateOf],['top','Vel. máx.',p=>p.top],['spr','Sprints',p=>p.spr],['hsr','Alta int.',p=>p.hsr]];
+const sortBy={h:['dist',-1],a:['dist',-1]};
+function tables(){
+  const box=$('#tables');box.innerHTML='';
+  const maxD=Math.max(...M.players.map(p=>p.dist));
+  for(const tm of['h','a']){
+    const k=kit(tm),wrap=document.createElement('div');wrap.className='tbox';
+    wrap.innerHTML=`<h3><i style="background:${k.col}"></i>${k.short}</h3>`;
+    const tb=document.createElement('table'),[sc,sd]=sortBy[tm],col=COLS.find(c=>c[0]===sc);
+    tb.innerHTML=`<caption class="sr" hidden>Estadísticas físicas de ${k.short}</caption><thead><tr>`+COLS.map(c=>`<th scope="col"><button type="button" data-k="${c[0]}"${c[0]===sc?` aria-sort="${sd<0?'descending':'ascending'}"`:''}>${c[1]}</button></th>`).join('')+'</tr></thead>';
+    const body=document.createElement('tbody');
+    M.players.map((p,i)=>[p,i]).filter(([p])=>p.t===tm).sort((a,b)=>{const x=col[2](a[0]),y=col[2](b[0]);return(typeof x==='string'?x.localeCompare(y,'es'):x-y)*sd}).forEach(([p,i])=>{
+      const tr=document.createElement('tr');tr.dataset.i=i;tr.tabIndex=0;if(i===selected)tr.className='sel';
+      tr.innerHTML=`<td class="n">${p.n}</td><td>${p.name}<small>${p.pos}</small></td><td>${Math.round(mins(p))}</td><td>${num(p.dist)} m<span class="bar" style="width:${Math.round(28*p.dist/maxD)}px"></span></td><td>${num(rateOf(p))}</td><td>${kmh(p.top)}</td><td>${p.spr}</td><td>${num(p.hsr)} m</td>`;
+      const go=()=>{selectPlayer(i);$('#cv').scrollIntoView({behavior:'smooth',block:'center'})};
+      tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+      body.append(tr);
+    });
+    tb.append(body);wrap.append(tb);box.append(wrap);
+    tb.querySelectorAll('th button').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.k;sortBy[tm]=[key,sortBy[tm][0]===key?-sortBy[tm][1]:(key==='name'||key==='n'?1:-1)];tables();$(`#tables .tbox:nth-child(${tm==='h'?1:2}) th button[data-k="${key}"]`).focus()}));
+  }
+}
+
+// ---- load
+async function getTrack(){
+  const r=await fetch(BASE+'track.bin.gz');if(!r.ok)throw new Error('HTTP '+r.status);
+  const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(total)$('#prog').value=Math.min(1,got/total)}
+  let buf=await new Blob(parts).arrayBuffer();const u=new Uint8Array(buf,0,2);
+  // if the server already removed the gzip layer (Content-Encoding), the bytes are plain; inflate only real gzip
+  if(u[0]===0x1f&&u[1]===0x8b)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return buf;
+}
+Promise.all([fetch(BASE+'meta.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}),getTrack()]).then(([m,buf])=>{
+  M=m;[PL,PW]=m.pitch;parse(buf);M.full=Math.ceil(clockDs(NF-1)/600);
+  $('#hn').textContent=m.home.short;$('#an').textContent=m.away.short;$('#hn').title=m.home.name;$('#an').title=m.away.name;
+  $('#hc').style.background=m.home.col;$('#ac').style.background=m.away.col;$('#ph').style.background=m.home.col;$('#pa').style.background=m.away.col;
+  const tl=$('#tl'),pos=f=>`${100*f/(NF-1)}%`;
+  const ht=document.createElement('span');ht.className='mk ht';ht.style.left=pos(m.periods['2'][0]);tl.append(ht);
+  for(const e of m.events){const s=document.createElement('span');s.className='mk'+(e.k==='sub'?' sub':'');s.style.left=pos(e.f);s.title=`${e.min} ${e.label}`;tl.append(s)}
+  const chip=(html,f,lbl,lead)=>{const b=document.createElement('button');b.type='button';b.className='pill chip';b.innerHTML=html;b.setAttribute('aria-label',lbl);b.addEventListener('click',()=>{seekF(f-lead*m.fps,true);if(b.closest('#peaks'))$('#cv').scrollIntoView({behavior:'smooth',block:'center'})});return b};
+  const ch=$('#chips');
+  ch.append(chip('Inicio',m.periods['1'][0],'Ir al inicio del partido',0),chip('2.º tiempo',m.periods['2'][0],'Ir al segundo tiempo',0));
+  for(const e of m.events.filter(e=>e.k==='goal'))ch.append(chip(`<b>${e.min}</b> ${e.label}`,e.f,`Ver el ${e.label}`,8));
+  const pk=$('#peaks');
+  for(const q of m.ball_peaks){const p=owner(q.f);pk.append(chip(`<b>${q.v} km/h</b> ${fmtClock(clockDs(q.f))}${p<250?' · '+M.players[p].name:''}`,q.f,`Balón a ${q.v} kilómetros por hora, minuto ${fmtClock(clockDs(q.f))}`,3))}
+  tables();
+  $('#load').remove();$('#ui').hidden=false;$('#stats').hidden=false;readC();
+  t=m.periods['1'][0]/m.fps;
+  const ro=new ResizeObserver(size);ro.observe(cv);size();requestAnimationFrame(loop);
+}).catch(err=>{$('#load').textContent='No se pudieron cargar los datos ('+err.message+').'});
+}
+</script>
+</body>
+</html>
